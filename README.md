@@ -1,6 +1,21 @@
 # Kisekae Series 2: Oshare Nikki, English Translation
 
-*(Kisekae Series 2: Oshare Nikki, roughly "Dress-Up Series 2: Fashion Diary")*
+This is an English translation for *(Kisekae Series 2: Oshare Nikki, roughly "Dress-Up Series 2: Fashion Diary")*.
+
+This repository holds the translation's source: the build tools, the patch code and the English script
+(`src/text/script-en.tsv`). It does not contain the game, and no patch file is released: you build the English ROM from
+**your own copy**.
+
+The text is a **Persona-style localization** with honorifics: the setting remains Japan, names are kept in western order
+(Yuta Akashi, Reika Kisaragi), and -san, -kun, -chan, -senpai and the like stay. It is a localization, not a word-for-word
+translation: natural English, each character's own voice (Reika's "Ohohoho!", Miyuki talking about herself in the third
+person, Ginji's stagey flourishes), keeping the meaning, jokes and tone of the Japanese. Puns and sayings are adapted, never
+just romanized.
+
+**Status:** The whole script is translated and inserted, with a variable-width font in dialogue. The
+menus, name entry, schedule, status, shops, closet, phone, location menu, item names and the title logo are in English.
+
+# About the Game
 
 [*Majokko Mari-chan no Kisekae Monogatari*](https://github.com/moonanon/majokko-mari-chan-no-kisekae-monogatari-en) spawned a sequel, *Kisekae Series 2: Oshare Nikki*, in what became an
 unfortunately short-lived *Kisekae* ("dress-up") series from Victor Interactive Software (the company behind the *Bokujou
@@ -31,21 +46,6 @@ Marvelous name.
 - *Shin Kisekae Monogatari* ("New Kisekae Story", GBA, 5 September 2003, Marvelous). A sequel to Mari-chan's game.
 - *Licca-chan no Oshare Nikki* ("Licca-chan's Fashion Diary", GBA, 26 March 2004, Marvelous Interactive, made with Takara).
   It is not called a *Kisekae* game, but it is a dress-up adventure from the same company built on much of the same formula.
-
-## This project
-
-This repository holds the translation's source: the build tools, the patch code and the English script
-(`src/text/script-en.tsv`). It does not contain the game, and no patch file is released: you build the English ROM from
-**your own copy**.
-
-The text is a **Persona-style localization** with honorifics: the setting remains Japan, names are kept in western order
-(Yuta Akashi, Reika Kisaragi), and -san, -kun, -chan, -senpai and the like stay. It is a localization, not a word-for-word
-translation: natural English, each character's own voice (Reika's "Ohohoho!", Miyuki talking about herself in the third
-person, Ginji's stagey flourishes), keeping the meaning, jokes and tone of the Japanese. Puns and sayings are adapted, never
-just romanized.
-
-**Status:** The whole script is translated and inserted, with a variable-width font in dialogue. The
-menus, name entry, schedule, status, shops, closet, phone, location menu, item names and the title logo are in English.
 
 ## How to play
 
