@@ -49,10 +49,10 @@ def main() -> None:
     ap.add_argument('--pick', type=int, default=0, help='0 = always the first choice, 1 = move the hand before each A')
     ap.add_argument('--jobs', type=int, default=max(1, (os.cpu_count() or 4) * 3 // 4))
     ap.add_argument('--limit', type=int, default=9000, help='frames before an event is given up')
-    ap.add_argument('--marks', action='store_true', help='with a `build.py --mark-leftovers` ROM: also write p<pick>-<event>.marks')
+    ap.add_argument('--marks', action='store_true', help='also write p<pick>-<event>.marks (marks.lua): leftover-Japanese markers, wrong colours on her face')
     a = ap.parse_args()
     if not STATE.exists():
-        sys.exit(f'no {STATE.name}')
+        sys.exit(f'no {STATE.name}: save one with drive.py on a debug ROM (debug_rom.py), at the event picker')
     rom = bytearray(Path(a.rom).read_bytes())
     if rom[0x201] != 0x13:
         sys.exit(f'{a.rom}: not the expected game')
@@ -60,7 +60,7 @@ def main() -> None:
     n = event_count(rom)
     first, last = map(int, a.events.split('-')) if a.events else (0, n - 1)
     OUT.mkdir(parents=True, exist_ok=True)
-    copy = OUT / f'debug-{os.getpid()}.gbc'
+    copy = OUT / f'debug-{os.getpid()}-{Path(a.rom).stem}.gbc'
     copy.write_bytes(rom)
     dump = json.loads((REPO / 'reference' / 'text' / 'jp-script.json').read_text())
     t0 = time.time()

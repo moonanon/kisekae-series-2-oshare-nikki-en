@@ -46,3 +46,60 @@ emu.addEventCallback(function()
     end
   end
 end, emu.eventType.endFrame)
+
+-- On any ROM of the game it also logs the heroine's face in wrong colours, with the last blocks unpacked:
+--   H frame eyes            an expression (blinking or talking eyes, a sprite over the face) in other colours than the face's
+--   H frame other tile      some other sprite in the expressions' palette (it would change with it)
+-- and on a `--qol heroine-hair` ROM (told by "hair" in its file name) any picture of her the patch missed:
+--   H frame pink map row col   her face with its original palette
+--   H frame face map row col   her face with the patch's palette number, but other colours in it
+-- The palettes compared are the fade targets (c238 = BG 7, c250 = sprite 2).
+do
+  local hair = string.find(string.lower(emu.getRomInfo().name), "hair") ~= nil
+  local recent = {}
+  emu.addMemoryCallback(function()
+    local s = emu.getState()
+    recent[#recent + 1] = string.format("%02x:%04x", s["cpu.c"], s["cpu.d"] * 256 + s["cpu.e"])
+    if #recent > 16 then table.remove(recent, 1) end
+  end, emu.callbackType.exec, 0x0ac9, 0x0ac9)
+  local BROWN = {0xff, 0x7f, 0x17, 0x1a, 0x0f, 0x01, 0x45, 0x00}
+  local EYES = hair and {0xff, 0x7f, 0xff, 0x7f, 0x0f, 0x01, 0x45, 0x00} or {0xff, 0x7f, 0xff, 0x7f, 0xda, 0x28, 0x07, 0x00}
+  local function holds(addr, want)
+    for i = 1, 8 do if emu.read(addr + i - 1, bus) ~= want[i] then return false end end
+    return true
+  end
+  local age = {}
+  local function report(kind, where, wait)       -- a face must stay a while: a screen being set up is not a fault
+    local key = kind .. where
+    local a = age[key] or {n = 0, last = 0}
+    a.n = (frame - a.last <= 4) and a.n + 1 or 1; a.last = frame; age[key] = a
+    if a.n == wait then once("H" .. key .. (recent[#recent] or ""), string.format("H %d %s %s | %s", frame, kind, where, table.concat(recent, " "))) end
+  end
+  emu.addEventCallback(function()
+    if frame % 4 ~= 0 or emu.read(0xff40, bus) & 0x80 == 0 then return end
+    local lcdc = emu.read(0xff40, bus)
+    if hair then
+      local maps = {(lcdc & 0x08 ~= 0) and 0x1c00 or 0x1800}
+      if lcdc & 0x20 ~= 0 then maps[2] = (lcdc & 0x40 ~= 0) and 0x1c00 or 0x1800 end
+      for _, map in ipairs(maps) do
+        for at = map, map + 0x3fb do
+          if emu.read(at, vram) == 0x98 and emu.read(at + 1, vram) == 0x9a and emu.read(at + 2, vram) == 0x9c and emu.read(at + 3, vram) == 0x9e then
+            local pal, where = emu.read(0x2000 + at, vram) & 7, string.format("%04x %d %d", map, (at - map) // 32, (at - map) % 32)
+            if pal == 6 then report("pink", where, 8)
+            elseif pal == 7 and not holds(0xc238, BROWN) then report("face", where, 8) end
+          end
+        end
+      end
+    end
+    -- an expression is told by its eyebrows, sprite tile 46 in palette 2, which every one but two mouths has
+    local brows, other = false, nil
+    for i = 0, 39 do
+      local y, t, a = emu.read(4 * i, oam), emu.read(4 * i + 2, oam), emu.read(4 * i + 3, oam) & 7
+      if y > 0 and y < 160 and a == 2 then
+        if t == 0x46 then brows = true elseif t < 0x20 or t > 0x46 then other = t end
+      end
+    end
+    if brows and not holds(0xc250, EYES) then report("eyes", "", 1) end
+    if other and holds(0xc250, EYES) then report("other", string.format("%02x", other), 2) end
+  end, emu.eventType.endFrame)
+end
