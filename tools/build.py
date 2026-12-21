@@ -8,15 +8,16 @@ Put the original ROM (md5 d01e66fa8d96d2c6b1fd029856d7c14b) in roms/, then:
 The English ROM is written to build/oshare-en.gbc. `--qol heroine-hair` (optional, see the README) writes
 build/oshare-en-hair.gbc instead. `--test-bedroom` swaps in three test lines for the bedroom scene.
 """
-import argparse, hashlib, shutil, subprocess, sys
+import argparse, hashlib, json, subprocess, sys
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / 'tools' / 'text'))
 sys.path.insert(0, str(ROOT / 'tools' / 'gfx'))
-import english, insert, redraw, vwf  # noqa: E402
+import english, insert, layout, redraw, vwf  # noqa: E402
 
 ORIG_MD5 = 'd01e66fa8d96d2c6b1fd029856d7c14b'
+UNKNOWN_WINDOWS = 8696   # only ever goes down
 OUT = ROOT / 'build' / 'oshare-en.gbc'
 
 TEST_BOXES = ['Yawn... Is it morning already?', 'I was so busy moving yesterday that I slept in!',
@@ -39,8 +40,8 @@ def main():
         subprocess.run([sys.executable, '-I', str(ROOT / 'tools' / 'text' / 'dump_script.py')], check=True)
     out = OUT.with_name('oshare-en-hair.gbc') if a.qol else OUT
     out.parent.mkdir(exist_ok=True)
-    shutil.copyfile(ORIG, out)
-    rom = bytearray(out.read_bytes())
+    out.unlink(missing_ok=True)   # a build that stops leaves no ROM behind to be played by mistake
+    rom = bytearray(ORIG.read_bytes())
     english.patch_font(rom)
     vwf.patch(rom, english.widths())
     if a.test_bedroom:
@@ -48,7 +49,15 @@ def main():
         raw = english.encode(TEST_BEDROOM)
         rom[base + 0x7c00:base + 0x7c00 + len(raw)] = raw      # free tail of bank 28
         rom[base + 0x7a36:base + 0x7a38] = (0x7c00).to_bytes(2, 'little')   # table 28:7a36 word 0
-    print(insert.apply(rom))
+    script = insert.load_script()
+    dump = json.loads(insert.DUMP.read_text())
+    faults, unknown = layout.check(ORIG.read_bytes(), dump, script)
+    if faults:
+        sys.exit(f'{len(faults)} lines do not fit the window they are drawn in:\n' + '\n'.join(f'  {k}: {why}' for k, why in faults.items()))
+    if len(unknown) > UNKNOWN_WINDOWS:
+        sys.exit(f'{len(unknown)} lines are in windows nobody has measured (was {UNKNOWN_WINDOWS}): run tools/emu/playall.py')
+    print(f'{len(script)} lines checked, {len(unknown)} of them in windows not measured yet')
+    print(insert.apply(rom, dump, script))
     print(redraw.apply(rom, a.qol))
     insert.fix_checksum(rom)
     out.write_bytes(rom)

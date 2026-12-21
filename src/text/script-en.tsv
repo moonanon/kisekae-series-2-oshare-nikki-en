@@ -124,10 +124,10 @@
 49:48e0	I don't have much|money today, so let's|do it another time.
 49:4906	Quit?||{@24}Yes{@72}No
 49:491f	You quit your|part-time job.
-49:492f	Save as|Pattern 1?||{@16}Yes{@80}No
-49:4951	Save as|Pattern 2?||{@16}Yes{@80}No
-49:4973	Save as|Pattern 3?||{@16}Yes{@80}No
-49:4995	Save as|Pattern 4?||{@16}Yes{@80}No
+49:492f	Save as|Pattern 1?|{@16}Yes{@80}No
+49:4951	Save as|Pattern 2?|{@16}Yes{@80}No
+49:4973	Save as|Pattern 3?|{@16}Yes{@80}No
+49:4995	Save as|Pattern 4?|{@16}Yes{@80}No
 49:49b7	Pattern 1 is|already saved.|{@16}Replace{@80}Cancel
 49:49df	Pattern 2 is|already saved.|{@16}Replace{@80}Cancel
 49:4a07	Pattern 3 is|already saved.|{@16}Replace{@80}Cancel
@@ -700,7 +700,7 @@
 49:6b77	This pattern looks useful.||An idea for the "Check B" pattern came to you!
 49:6b9f	This pattern looks useful.||An idea for the "Red Snake" pattern came to you!
 49:6bc9	This pattern looks useful.||An idea for the "Fire" pattern came to you!
-49:6bf0	This pattern looks useful.||An idea for the "Checkerboard" pattern came to you!
+49:6bf0	This pattern looks useful.||An idea for the "Checkered" pattern came to you!
 49:6c1a	This pattern looks useful.||An idea for the "Sequins" pattern came to you!
 49:6c43	This pattern looks useful.||An idea for the "Star" pattern came to you!
 49:6c69	This pattern looks useful.||An idea for the "Tiny Flowers" pattern came to you!
@@ -867,7 +867,7 @@
 16:4847	A black cami with an ethnic-print wrap skirt.
 16:486f	A long skirt, but the side slit makes it sexy.
 16:4893	A front-zip dress. Try it with boots and a cowboy hat!
-16:48b9	A leopard-print dress under a long coat with fur trim.
+16:48b9	A leopard dress and a fur-trimmed long coat.
 16:48dd	Sexy and flirty at the same time.
 16:4904	A Union Jack shirt with hot pants.
 16:492c	A flame-print knit top. Match your hair to it!
@@ -897,7 +897,7 @@
 16:4c03	Dummy
 16:4c08	Dummy
 16:4c0d	Dummy
-16:4c12	A star-studded pants look. Twinkle, twinkle!
+16:4c12	Star-print pants. Twinkle, twinkle!
 16:4c35	A fluffy skirt with a rainbow gradient. So cute!
 16:4c5b	This skirt zips off into a mini. So clever!
 16:4c7e	Ski wear.
@@ -1408,7 +1408,7 @@
 17:6c08	A headband that comes in four fun colors.
 17:6c2b	A headband that comes in four fun colors.
 17:6c4e	A simple black hair tie.
-17:6c66	The strawberry makes you look extra girly.
+17:6c66	The strawberry makes it super girly.
 17:6c89	The cherry makes you look extra cute.
 17:6cab	The ribbon makes you look extra cute.
 17:6ccb	A snap clip that comes in four fun colors.
@@ -1420,7 +1420,7 @@
 17:6d9f	Perfect for a romantic look.
 17:6db8	Try them with all kinds of outfits!
 17:6e05	Pair them with sexy or street looks.
-17:6e29	Pierced earrings that work for casual or elegant looks.
+17:6e29	Pierced earrings that go casual or elegant.
 17:6e4c	Perfect for a romantic look.
 17:6e65	Try them with all kinds of outfits!
 17:6eb2	Pair them with sexy or street looks.
@@ -1434,7 +1434,7 @@
 17:6fb0	It's a toy watch, but it really works!
 17:6fd0	A slightly chic pocket watch.
 17:6feb	A stylish watch with a chain belt.
-17:700c	It has features like waterproofing and a stopwatch.
+17:700c	Waterproof, and it even has a stopwatch.
 17:7033	A ring with a simple design.
 17:704b	A classy ring with a pearl.
 17:7068	It looks like a toy, but that's what makes it so cute!
@@ -1593,9 +1593,9 @@
 48:598a	Your lipstick is on!||There are lots more, like eye shadow and nail polish,||so put it all together with your own sense of style.
 48:59dd	To add an item, use this box.
 48:59fd	Your item is set!||You can only pick one item,||so think about what goes with your outfit and style it your way!
-48:5a49	Producer|Mariko Ishikawa
+48:5a49	Producer|Mariko|Ishikawa
 48:5a5d	Assistance|Airi Kasai|Harumi Suzuki|Yu Tsuji
-48:5a7f	Executive Producers|Seiichi Kizu|Masaaki Ohki
+48:5a7f	Executive|Producers|Seiichi Kizu|Masaaki Ohki
 54:6531	Oh, Mitsuhiko-san!||
 55:4382	I see... Then it can't be helped.||Well, see you.||
 55:43c7	Hey, {NAME}-kun.||

@@ -38,8 +38,11 @@ ROUTES: dict[str, tuple[str, bool, str]] = {
 }
 
 # RAM map: CPU-bus addresses (gameboyMemory): 0xC000-0xDFFF WRAM.
-# name -> (--set values, what). Empty until the stat block is located.
-CHEATS: dict[str, tuple[str, str]] = {}
+# name -> (--set values, what).
+CHEATS: dict[str, tuple[str, str]] = {
+    # one byte a thing, 1 = owned: outfits, shoes, hats, makeup, accessories, prints
+    'own-all': (','.join(f'{a:X}=1' for a in range(0xc6f3, 0xc814)), 'own every outfit, item, makeup and print (long lists)'),
+}
 
 
 def expand(words: list[str]) -> list[str]:

@@ -118,13 +118,6 @@ def break_lines(words: list[str], limit: int = english.LINE_PX, rows: int = 3) -
     return [' '.join(words[a:b]) for a, b in best[0][1]]
 
 
-# Tables shown in a window narrower than the dialogue box (cells of 8 px, read from WRAM c54a on screen).
-# Strings shown in a window narrower than the dialogue box (cells of 8 px, read from WRAM c54a on screen).
-NEWS_TABLE, NEWS_PX = '49:5e27', 112
-SHOP_TABLE, SHOP_PX = '49:5363', 88           # item names in shop lists, one row
-ITEM_TEXT, ITEM_PX = (0x4201, 0x51d1), 64      # outfit and item descriptions, bank 16
-
-
 def layout(text: str, limit: int = english.LINE_PX, rows: int = 3) -> str:
     """Plain English with `||` between boxes -> dump notation: wrapped rows, `{F5}{FE}` and `{FD}{FE}`."""
     boxes = []
@@ -137,7 +130,7 @@ def layout(text: str, limit: int = english.LINE_PX, rows: int = 3) -> str:
 SIGNATURE = re.compile(r'\{F5\}\{FE\}\u3000{4,}([^\u3000{}]+)(\{[0-9A-F]{2}\})*$')
 SENDERS = {'ユウタ': 'Yuta', 'あおやぎ': 'Aoyagi', 'しゅんすけ': 'Shunsuke', 'みつひこ': 'Mitsuhiko', 'ギンジ': 'Ginji',
            'かおる': 'Kaoru', 'みゆき': 'Miyuki', 'しゅり': 'Shuri', 'れいか': 'Reika'}
-MAIL_PX = 112
+MAIL_PX = 111          # 14 cells; a full 112 px row makes the engine skip a line
 
 
 def signed(text: str, sender: str) -> str:
@@ -146,17 +139,16 @@ def signed(text: str, sender: str) -> str:
     if len(rows) > 3:
         raise ValueError(f'mail body does not fit above the signature: {text}')
     width = sum(english.widths()[english.ENGLISH[c]] for c in sender)
-    rows += [' '] * (3 - len(rows)) + [f'{{@{MAIL_PX - width}}}{sender}']
+    rows += [' '] * (3 - len(rows)) + [f'{{@{MAIL_PX - width - 1}}}{sender}']
     return '{F5}{FE}'.join(rows)
 
 
 def load_script(dump=None) -> dict[str, str]:
     """-> {key: text in dump notation}: `|` expanded and the Japanese string's closing codes appended."""
     dump = dump or json.loads(DUMP.read_text())
-    limits = {f"{dump['tables'][NEWS_TABLE]['bank']}:{p}": NEWS_PX for p in dump['tables'][NEWS_TABLE]['pointers']}
-    limits.update({k: ITEM_PX for k in dump['strings']
-                   if k.startswith('16:') and ITEM_TEXT[0] <= int(k[3:], 16) <= ITEM_TEXT[1]})
-    names = {f"{dump['tables'][SHOP_TABLE]['bank']}:{p}" for p in dump['tables'][SHOP_TABLE]['pointers']}
+    import layout as windows
+    spots = windows.places(next((ROOT / 'roms').glob('*.gbc')).read_bytes(), dump)
+    prompts = {f'18:{p}' for p in dump['tables']['18:4001']['pointers'][0x3e:]}
     out, long = {}, []
     for ln in SCRIPT.read_text(encoding='utf8').splitlines():
         if not ln.strip() or ln.startswith('#'):
@@ -164,9 +156,8 @@ def load_script(dump=None) -> dict[str, str]:
         key, text = ln.split('\t', 1)
         tail = re.search(r'(\{[0-9A-F]{2}\})*$', dump['strings'][key]['text']).group()
         tail = re.sub(r'^(\{F[AB]\})+', '', tail)   # a name code ending the Japanese is text, not a closing code: the English prints its own
-        if key in names and '|' not in text and line_widths(text)[0] > SHOP_PX:
-            long.append(f'{key}: item name wider than {SHOP_PX} px: {text}')
-            continue
+        cells, rows = min((c for c, _ in spots.get(key, ())), default=15), min((r for _, r in spots.get(key, ())), default=3)
+        limit = min(8 * cells - 1, english.LINE_PX)
         text = text.rstrip('|')   # the Japanese closing codes already end the last box
         sig = SIGNATURE.search(dump['strings'][key]['text']) if key.startswith('48:') else None
         sig = sig if sig and sig[1] in SENDERS else None
@@ -179,16 +170,15 @@ def load_script(dump=None) -> dict[str, str]:
                 continue
         elif not manual:
             try:
-                body = layout(text, limits.get(key, english.LINE_PX), 4 if limits.get(key) == ITEM_PX else 3)
+                body = layout(text, limit, rows)
             except ValueError as e:
                 long.append(f'{key}: {e}')
                 continue
         else:   # the engine ignores a line break on an empty line, so a blank row holds a space
-            fits = max(3, dump['strings'][key]['text'].split('{FD}')[0].count('{F5}{FE}') + 1)
-            if max(len(box.split('|')) for box in text.split('||')) > fits:
-                long.append(f'{key}: more than {fits} lines in one box: {text}')
-                continue
             body = '{F5}{FE}'.join(line or ' ' for line in text.split('|'))
+        if key in prompts and dump['strings'][key]['text'].startswith('\u3000\u3000'):
+            # these windows start hard against the frame: every row keeps clear of it, as the Japanese does
+            body = re.sub(r'(^|\{F5\}\{FE\}|\{FD\}\{FE\})(?!\{@|$)', r'\1{@8}', body)
         out[key] = body.replace('{NAME}', '{FB}') + tail
     if long:
         raise ValueError(f'{len(long)} strings too long:\n' + '\n'.join(long))
