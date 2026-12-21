@@ -711,7 +711,7 @@
 18:415a	School's out.
 18:4168	Where shall I go?
 18:4174	Set your schedule.
-18:4184	Is this OK?||{@24}Yes{@72}No
+18:4184	Is this OK?|{@56}Yes{@104}No
 18:419f	Today is a club day.
 18:41ae	Let's do our best today, too!
 18:41be	Today is a part-time job day.
@@ -720,12 +720,12 @@
 18:4265	July came.
 18:4273	October came.
 18:4282	December came.
-18:4291	Quit this job?||{@24}Yes{@72}No
-18:42b5	Quit this job?||{@24}Yes{@72}No
-18:42d9	Quit this job?||{@24}Yes{@72}No
-18:4302	Quit this job?||{@24}Yes{@72}No
-18:4326	Quit modeling?||{@24}Yes{@72}No
-18:4348	Quit idol work?||{@24}Yes{@72}No
+18:4291	Quit this job?||{@32}Yes{@80}No
+18:42b5	Quit this job?||{@32}Yes{@80}No
+18:42d9	Quit this job?||{@32}Yes{@80}No
+18:4302	Quit this job?||{@32}Yes{@80}No
+18:4326	Quit modeling?||{@32}Yes{@80}No
+18:4348	Quit idol work?||{@32}Yes{@80}No
 18:43b0	Lipstick|Red
 18:43bb	Lipstick|Wine Red
 18:43c9	Lipstick|Orange
@@ -765,7 +765,7 @@
 18:4589	Hair Color|Purple
 18:4596	Hair Color|Black
 18:45a3	{@8}Choose an item.
-18:45b3	Is this OK?||{@24}Yes{@72}No
+18:45b3	Is this OK?|{@56}Yes{@104}No
 18:45d1	Choose a lipstick color.
 18:45e8	Choose an eyeshadow color.
 18:4601	Choose a face color.
@@ -775,18 +775,18 @@
 18:4662	Choose a design color.
 18:4679	Saving the pattern.
 18:468a	{@8}Choose an item.
-18:469a	Remove your makeup?||{@24}Yes{@72}No
+18:469a	Remove your makeup?|{@56}Yes{@104}No
 18:46bc	Choose a pattern.
 18:46cb	Nothing is saved.
 18:46dc	Saving the pattern.
 18:46ed	Saved to the pattern.
-18:46ff	Save it?||{@16}Save{@72}Cancel
+18:46ff	Save it?|{@56}Save{@104}Cancel
 18:47cd	Save to which file?
 18:47dd	Play which file?
-18:47f4	Save to File 1?||{@24}Yes{@72}No
-18:481f	Save to File 2?||{@24}Yes{@72}No
+18:47f4	Save to File 1?||{@40}Yes{@88}No
+18:481f	Save to File 2?||{@40}Yes{@88}No
 18:4af8	Choose a nail art.
-18:4b0a	Is this OK?||{@24}Yes{@72}No
+18:4b0a	Is this OK?|{@56}Yes{@104}No
 18:4b2d	You studied.
 18:4b3b	Well then,|good night...
 18:4b52	Name: Yuta Akashi|Class: 3rd year, Class C|Club: Baseball|Job: None|Hobby: Thinking up gags.
@@ -1556,10 +1556,10 @@
 18:4e73	Saved to Pattern 3.||
 18:4e8b	Saved to Pattern 4.||
 18:4ea3	Save a pattern.
-18:4eb4	Pattern 1 is already saved.{FD}{FE}Replace it?||{@16}Replace{@72}Cancel
-18:4ef1	Pattern 2 is already saved.{FD}{FE}Replace it?||{@16}Replace{@72}Cancel
-18:4f2e	Pattern 3 is already saved.{FD}{FE}Replace it?||{@16}Replace{@72}Cancel
-18:4f6b	Pattern 4 is already saved.{FD}{FE}Replace it?||{@16}Replace{@72}Cancel
+18:4eb4	Pattern 1 is already saved.{FD}{FE}Replace it?|{@32}Replace{@112}Cancel
+18:4ef1	Pattern 2 is already saved.{FD}{FE}Replace it?|{@32}Replace{@112}Cancel
+18:4f2e	Pattern 3 is already saved.{FD}{FE}Replace it?|{@32}Replace{@112}Cancel
+18:4f6b	Pattern 4 is already saved.{FD}{FE}Replace it?|{@32}Replace{@112}Cancel
 18:4fa8	Saved to Pattern 1.||
 18:4fc1	Saved to Pattern 2.||
 18:4fda	Saved to Pattern 3.||
@@ -1571,14 +1571,14 @@
 18:5053	You quit your modeling job.||
 18:5063	You quit your idol job.||
 18:5074	Okay, time to get changed!||
-18:5085	Is this OK?||{@24}Yes{@72}No
+18:5085	Is this OK?|{@56}Yes{@104}No
 18:50a3	Pick a makeup pattern!
 18:50b9	...||Yuta Akashi||
 18:50cf	...||Ken Aoyagi||
 18:50e5	...||Shunsuke Midorikawa||
 18:50ff	...||Mitsuhiko Kanazawa||
 18:5117	...||Ginji Hoshioka||
-18:512e	Save this?||{@24}Yes{@72}No
+18:512e	Save this?|{@56}Yes{@104}No
 18:514d	Who will you confess to?
 24:66ae	Hahaha...<D5> Miyuki-chan is really fired up.||
 24:6db2	Hahaha...<D5> Miyuki-chan is really fired up.||

@@ -72,15 +72,64 @@ SCREENS = [
         {'tiles': [0x79, 0x7a, 0x7b, 0x7c, 0x7d, 0x7e, 0x7f, 0x77], 'text': 'Fashion News', 'center': True}]},
     {'name': 'closet title', 'tiles': (0x5c, 0x59a1), 'map': None, 'strips': [
         {'tiles': [0x6e, 0x6f, 0x70, 0x71, 0x72], 'text': 'Outfits', 'center': True}]},
-    {'name': 'compact', 'tiles': (0x4d, 0x71a1), 'map': (0x4d, 0x5fcd), 'blank': 0xd0, 'strips': [
-        {'tiles': [0x10, 0x11, 0x12, 0x13], 'text': 'Lips'},
-        {'tiles': [0x14, 0x15, 0x16, 0x17, 0x18, 0x19], 'text': 'Eyeshadow'},
-        {'tiles': [0x1a, 0x1b, 0x1c, 0x1d, 0x1e, 0x1f], 'text': 'Face color'}]},
 ]
 
-# Rows of tile numbers kept as plain bytes in the ROM (drawn by code, not in a compressed map): (bank, old, new, copies).
-# Compact screen: "フェイスカラー" reused the tile of イ from the row above; with its own tiles it has six cells.
-RAW = [(range(7, 9), bytes([0x1a, 0x1b, 0x15, 0x1c, 0x1d, 0x1e, 0x1f, 0xff]), bytes([0x1a, 0x1b, 0x1c, 0x1d, 0x1e, 0x1f, 0xd0, 0xff]), 4)]
+# Compact and dresser makeup screens. Every label comes from one block of kana tiles that the labels share, so English
+# cannot go over the kana in place: all the labels are drawn again into the kana and blank tiles (digits 3a-3d, the frame
+# 4b-4d and the arrows 34-37 and the border 59-5f stay).
+MAKEUP_TILES = (0x4d, 0x71a1)
+MAKEUP_POOL = [*range(0x10, 0x34), 0x38, 0x39, *range(0x3e, 0x4b), *range(0x4e, 0x59), *range(0x60, 0x80)]
+# Rows of tile numbers kept as plain bytes, ff-terminated and drawn by code (banks 7 and 8): (old row, English).
+# A trailing digit tile in the old row is kept after the English.
+MAKEUP_ROWS = [
+    ('10111213d0d0d0', 'Lips'), ('141516171819d0', 'Eyeshadow'), ('1a1b151c1d1e1f', 'Face color'),
+    ('25141d1e1fd0d0', 'Hair color'), ('2627282914d0d0', 'Nail polish'), ('2a152b141f2cd0', 'Nail art'),
+    ('2d2e2f2cd0d0d0', 'Reset'), ('4748494ad0d0d0', 'Save'), ('201521d0d0', 'Makeup'), ('20152122231f24', 'Patterns'),
+    ('22231f244748494a', 'Save pattern'), ('3e1f3f4041424344', 'Change page:'), ('2e45212c462324d0', 'SELECT'),
+] + [(f'22231f24{d:02x}', 'Pattern') for d in range(0x3a, 0x3e)]
+# Pattern list and pattern saving screens: (map block, row, col, old cells, English, digit tile kept after it)
+MAKEUP_MAPS = [((0x4d, at), row, 2, 5, 'Pattern', 0x3a + i) for at in (0x7550, 0x75ea) for i, row in enumerate((2, 4, 6, 8))]
+MAKEUP_MAPS += [((0x4d, at), row, col, n, text, None) for at in (0x7550, 0x75ea) for row, col, n, text in
+                ((4, 11, 7, 'Nothing'), (6, 12, 5, 'saved.'))]
+MAKEUP_MAPS += [((0x4d, 0x7550), 14, 2, 13, 'Save pattern', None),
+                ((0x4d, 0x75ea), 14, 2, 9, 'Pick a makeup', None), ((0x4d, 0x75ea), 16, 2, 5, 'pattern!', None)]
+
+
+def apply_makeup(rom: bytearray, mods: dict, uses: dict) -> None:
+    tiles = mods.setdefault(MAKEUP_TILES, bytearray(uses[MAKEUP_TILES][0]['data']))
+    pool, drawn = list(MAKEUP_POOL), {}
+
+    def draw(text: str) -> list[int]:
+        if text not in drawn:
+            n = cells_for(text)
+            if len(pool) < n:
+                raise SystemExit(f'makeup labels: no tiles left for {text!r}')
+            drawn[text] = [pool.pop(0) for _ in range(n)]
+            draw_strip(tiles, drawn[text], text)
+        return drawn[text]
+
+    for old, text in MAKEUP_ROWS:
+        row = bytes.fromhex(old)
+        new = draw(text) + ([row[-1]] if 0x3a <= row[-1] <= 0x3d else [])
+        if len(new) > len(row):
+            raise SystemExit(f'makeup row: {text!r} needs {len(new)} cells, has {len(row)}')
+        new = bytes(new) + bytes([0xd0]) * (len(row) - len(new))
+        found = 0
+        for bank in (7, 8):
+            lo, hi = bank * 0x4000, (bank + 1) * 0x4000
+            i = rom.find(row + b'\xff', lo, hi)
+            while i != -1:
+                rom[i:i + len(row)] = new
+                found += 1
+                i = rom.find(row + b'\xff', i + 1, hi)
+        if not found:
+            raise SystemExit(f'makeup row {old} not found')
+    for key, row, col, old, text, digit in MAKEUP_MAPS:
+        tmap = mods.setdefault(key, bytearray(uses[key][0]['data']))
+        new = draw(text) + ([] if digit is None else [digit])
+        for k in range(max(old, len(new))):
+            tmap[row * 32 + col + k] = new[k] if k < len(new) else 0xd0
+
 
 # Status screen date header. The engine draws the season and the time of day into small tile windows (a record in bank 1:
 # map address, VRAM address, size) and writes the weekday cell and month digits from code in bank 0x25. English needs wider
@@ -277,6 +326,7 @@ def apply(rom: bytearray, qol=()) -> dict:
     for key, src, dst in COPIES:
         mods[key][16 * dst:16 * dst + 16] = mods[key][16 * src:16 * src + 16]
     apply_screens(mods, uses)
+    apply_makeup(rom, mods, uses)
     apply_location(rom, mods, uses)
     apply_town(rom, mods, uses)
     import nameentry
@@ -293,17 +343,6 @@ def apply(rom: bytearray, qol=()) -> dict:
     if 'heroine-hair' in qol:
         import hair
         extra = hair.apply(rom, mods, uses)
-    for banks_, old, new, copies in RAW:
-        n = 0
-        for b in banks_:
-            seg = bytes(rom[b * 0x4000:(b + 1) * 0x4000])
-            i = seg.find(old)
-            while i != -1:
-                rom[b * 0x4000 + i:b * 0x4000 + i + len(old)] = new
-                n += 1
-                i = seg.find(old, i + 1)
-        if n != copies:
-            raise SystemExit(f'RAW row {old.hex()}: expected {copies} copies, found {n}')
     for at, old, new in CODE:
         if bytes(rom[at:at + len(old)]) != old:
             raise SystemExit(f'CODE patch at {at:#x}: unexpected bytes {bytes(rom[at:at + len(old)]).hex()}')
