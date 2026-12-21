@@ -29,7 +29,7 @@
 49:420b	Save
 49:4210	Saved to|this pattern.
 49:4225	This pattern is|already saved.|{@16}Replace{@80}Cancel
-49:424e	Nothing is saved.
+49:424e	{@8}Nothing{@57}saved.
 49:425c	Walk
 49:4261	Read
 49:4267	Nap
@@ -1375,16 +1375,16 @@
 17:4347	Go into the hair salon?||{@32}Yes{@80}No
 17:4369	Go into the coffee shop?||{@32}Yes{@80}No
 17:438b	Go into the cake shop?||{@32}Yes{@80}No
-17:43ae	Go into the|convenience store?||{@32}Yes{@80}No
-17:43cf	Go into the|family restaurant?||{@32}Yes{@80}No
+17:43ae	Go into the|convenience store?|{@32}Yes{@80}No
+17:43cf	Go into the|family restaurant?|{@32}Yes{@80}No
 17:43f4	Go into the park?||{@32}Yes{@80}No
 17:4415	Go into the shoe shop?||{@32}Yes{@80}No
 17:4437	Go into the school?||{@32}Yes{@80}No
 17:4458	Go into the station?||{@32}Yes{@80}No
 17:4477	Go into the accessory shop?||{@32}Yes{@80}No
 17:449c	Go into the gift shop?||{@32}Yes{@80}No
-17:44c0	Go into the|fashion building?||{@32}Yes{@80}No
-17:44e3	Go into the|Chinese restaurant?||{@32}Yes{@80}No
+17:44c0	Go into the|fashion building?|{@32}Yes{@80}No
+17:44e3	Go into the|Chinese restaurant?|{@32}Yes{@80}No
 17:4508	Go into the import shop?||{@32}Yes{@80}No
 17:452b	Go home?||{@32}Yes{@80}No
 17:454b	What a big, pretty park!||Being surrounded by nature is so refreshing.||

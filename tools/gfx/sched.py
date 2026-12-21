@@ -38,6 +38,7 @@ WEEKDAY_SITE = 0x5749               # bank 1: `ld hl,982f / call 09c1 / ld a,(c5
 OLD_WEEKDAY = bytes.fromhex('212f98cdc109fa78c5c6d877')
 CAL_LETTERS = {0x01: 'M', 0x08: 'T', 0x0f: 'W', 0x16: 'T', 0x04: 'F', 0x09: 'S', 0x10: 'S'}   # tiles of block 4b:5731
 CAL_FRAMED = (0x04, 0x09, 0x10)      # right page: columns 0-1 are the page edge
+CAL_ABOVE = {0x0e: 0, 0x05: 0, 0x15: 2, 0x07: 2, 0x0c: 2}   # tile above a letter: first column of the kanji's top row
 
 
 def strip_tiles(text: str, n: int) -> list[bytes]:
@@ -129,3 +130,6 @@ def apply(rom: bytearray, mods: dict, uses: dict) -> None:
     cal = mods.setdefault((0x4b, 0x5731), bytearray(uses[(0x4b, 0x5731)][0]['data']))
     for t, ch in CAL_LETTERS.items():
         draw_letter(cal, t, ch)
+    for t, x0 in CAL_ABOVE.items():       # the kanji began one pixel row up, in the bottom row of the tile above
+        for k in (14, 15):
+            cal[16 * t + k] &= 0xff ^ (0xff >> x0)
