@@ -27,6 +27,7 @@ RANGES = [
     (0xe5, 0, 255, 5), (0xe6, 0, 255, 2),                          # shop lists (windows 5-8), Fashion News
     *[(0xf0 + i, 0, 255, 26) for i in range(11)], (0xfb, 0, 255, 27),  # mail received, mail to send
 ]
+SPLIT = {(12, 1): 7}                         # window 20 (empty clothes pattern): cells 7-11 are on the next map row
 WIDER = {18: 6, 19: 8}                       # cells after tools/gfx/redraw.py moves these two windows
 
 
@@ -127,6 +128,23 @@ def simulate(raw: bytes, widths: list[int], name_px: int, cells: int, rows: int)
     return list(dict.fromkeys(faults))
 
 
+def split_fault(raw: bytes, widths: list[int], cell: int | None) -> list[str]:
+    """A one-line window folded over two map rows: the first row must end in blank space at the fold."""
+    if cell is None:
+        return []
+    px, last_blank = 0, True
+    for b in raw:
+        if b >= 0xf0:
+            break
+        if b and px < 8 * cell < px + widths[b]:
+            return [f'a letter is cut at {8 * cell} px, where the window folds']
+        if b and px >= 8 * cell:
+            return [] if last_blank else [f'a word runs over the fold at {8 * cell} px']
+        last_blank = b == 0
+        px += widths[b]
+    return []
+
+
 CHOICES = re.compile(r'(?:^|\})(\u3000{2,})([^\u3000{}]+)(\u3000{2,})([^\u3000{}]+)\u3000*(?:\{[0-9A-F]{2}\})*$')
 
 
@@ -142,6 +160,11 @@ def choice_fault(japanese: str, english_text: str) -> str:
     return '' if got[-2:] == want else f'choices at {got[-2:]} px, the hand points at {want}'
 
 
+def tallest(japanese: str) -> int:
+    """Rows of the original's longest box."""
+    return max(b.count('{F5}') + 1 for b in re.sub(r'(\{F[DEF]\})+$', '', japanese).split('{FD}'))
+
+
 def check(rom: bytes, dump: dict, script: dict[str, str]) -> tuple[dict[str, str], list[str]]:
     """-> ({key: fault}, [keys with no known window]) for the English in `script` (dump notation)."""
     import english
@@ -153,9 +176,10 @@ def check(rom: bytes, dump: dict, script: dict[str, str]) -> tuple[dict[str, str
         spots = known.get(key)
         if not spots:
             unknown.append(key)
-            spots = {(15, 9)}                # still catch a missing end code and anything wider than the widest box
+            # still catch a missing end code, a line wider than the dialogue box and a box longer than three lines
+            spots = {(15, max(3, tallest(dump['strings'][key]['text'])))}
         for cells, rows in sorted(spots):
-            faults = simulate(raw, widths, insert.NAME_PX, cells, rows)
+            faults = simulate(raw, widths, insert.NAME_PX, cells, rows) + split_fault(raw, widths, SPLIT.get((cells, rows)))
             if faults:
                 problems[key] = f'{cells} cells x {rows} lines: ' + '; '.join(faults)
                 break

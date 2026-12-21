@@ -14,10 +14,10 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / 'tools' / 'text'))
 sys.path.insert(0, str(ROOT / 'tools' / 'gfx'))
-import english, insert, layout, redraw, vwf  # noqa: E402
+import english, insert, jp_scan, layout, redraw, vwf  # noqa: E402
 
 ORIG_MD5 = 'd01e66fa8d96d2c6b1fd029856d7c14b'
-UNKNOWN_WINDOWS = 8696   # only ever goes down
+UNKNOWN_WINDOWS = 2462   # only ever goes down
 OUT = ROOT / 'build' / 'oshare-en.gbc'
 
 TEST_BOXES = ['Yawn... Is it morning already?', 'I was so busy moving yesterday that I slept in!',
@@ -29,6 +29,7 @@ def main():
     ap = argparse.ArgumentParser()
     ap.add_argument('--test-bedroom', action='store_true')
     ap.add_argument('--qol', action='append', default=[], choices=['heroine-hair'], help='optional changes (see README)')
+    ap.add_argument('--mark-leftovers', action='store_true', help='test ROM build/oshare-marks.gbc: tiles that still hold Japanese become markers')
     a = ap.parse_args()
     roms = sorted((ROOT / 'roms').glob('*.gbc'))
     if not roms:
@@ -39,6 +40,8 @@ def main():
     if not insert.DUMP.exists():   # the Japanese script is read from your ROM, never shipped
         subprocess.run([sys.executable, '-I', str(ROOT / 'tools' / 'text' / 'dump_script.py')], check=True)
     out = OUT.with_name('oshare-en-hair.gbc') if a.qol else OUT
+    if a.mark_leftovers:
+        out = OUT.with_name('oshare-marks.gbc')
     out.parent.mkdir(exist_ok=True)
     out.unlink(missing_ok=True)   # a build that stops leaves no ROM behind to be played by mistake
     rom = bytearray(ORIG.read_bytes())
@@ -58,7 +61,13 @@ def main():
         sys.exit(f'{len(unknown)} lines are in windows nobody has measured (was {UNKNOWN_WINDOWS}): run tools/emu/playall.py')
     print(f'{len(script)} lines checked, {len(unknown)} of them in windows not measured yet')
     print(insert.apply(rom, dump, script))
-    print(redraw.apply(rom, a.qol))
+    drawn = redraw.apply(rom, a.qol, a.mark_leftovers)
+    found = drawn.pop('leftovers')
+    print(drawn)
+    if new := jp_scan.unexplained(found):
+        sys.exit('Japanese letters left in the graphics (redraw them, or explain them in tools/gfx/jp_scan.py):\n  ' + '\n  '.join(new))
+    if a.mark_leftovers:
+        (out.with_suffix('.json')).write_text(json.dumps([[*map(str, k), {f'{t:02x}': c for t, c in v.items()}] for k, v in sorted(found.items(), key=lambda kv: str(kv[0]))]))
     insert.fix_checksum(rom)
     out.write_bytes(rom)
     print(out, hashlib.md5(rom).hexdigest())

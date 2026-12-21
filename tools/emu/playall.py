@@ -34,9 +34,9 @@ def event_count(rom: bytes) -> int:
 
 
 def play(job) -> tuple[int, str]:
-    event, rom, log, pick, limit = job
+    event, rom, log, pick, limit, marks = job
     env = {**os.environ, 'PM_STATE': str(STATE), 'PM_EVENT': str(event), 'PM_OUT': str(log), 'PM_PICK': str(pick),
-           'PM_MAX': str(limit), 'PM_TIMEOUT': '120'}
+           'PM_MAX': str(limit), 'PM_TIMEOUT': '120', 'PM_MARKS': str(log.with_suffix('.marks')) if marks else ''}
     subprocess.run([str(HERE / 'mesen.sh'), str(HERE / 'playall.lua'), str(rom)], env=env, stdout=subprocess.DEVNULL,
                    stderr=subprocess.DEVNULL)
     return event, log.read_text() if log.exists() else ''
@@ -49,6 +49,7 @@ def main() -> None:
     ap.add_argument('--pick', type=int, default=0, help='0 = always the first choice, 1 = move the hand before each A')
     ap.add_argument('--jobs', type=int, default=max(1, (os.cpu_count() or 4) * 3 // 4))
     ap.add_argument('--limit', type=int, default=9000, help='frames before an event is given up')
+    ap.add_argument('--marks', action='store_true', help='with a `build.py --mark-leftovers` ROM: also write p<pick>-<event>.marks')
     a = ap.parse_args()
     if not STATE.exists():
         sys.exit(f'no {STATE.name}')
@@ -65,7 +66,7 @@ def main() -> None:
     t0 = time.time()
     try:
         with ThreadPoolExecutor(a.jobs) as pool:
-            logs = dict(pool.map(play, [(e, copy, OUT / f'p{a.pick}-{e:03d}.log', a.pick, a.limit) for e in range(first, min(last, n - 1) + 1)]))
+            logs = dict(pool.map(play, [(e, copy, OUT / f'p{a.pick}-{e:03d}.log', a.pick, a.limit, a.marks) for e in range(first, min(last, n - 1) + 1)]))
     finally:
         copy.unlink()
     ends = collections.Counter()

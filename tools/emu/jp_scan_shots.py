@@ -50,11 +50,12 @@ def main() -> None:
         rows = {}
         for r, c, ch in scan(f):
             rows.setdefault(r, []).append((c, ch))
-        text = ' / '.join(f'r{r}c{v[0][0]} ' + ''.join(ch for _, ch in v) for r, v in rows.items() if len(v) > 1)
+        text = ' / '.join(f'r{r}c{v[0][0]} ' + ''.join(ch for _, ch in v) for r, v in rows.items())
         if text and text not in seen:
             seen.add(text)
             found += 1
-            print(f'{f.parent.name}/{f.name}: {text}')
+            single = all(len(v) == 1 for v in rows.values())
+            print(f'{f.parent.name}/{f.name}: {text}' + ('   (single letters: look at the picture)' if single else ''))
     print(f'{len(files)} pictures, {found} different with Japanese on them')
     sys.exit(1 if found else 0)
 

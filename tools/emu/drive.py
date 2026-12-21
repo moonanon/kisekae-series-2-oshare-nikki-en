@@ -96,6 +96,7 @@ def main() -> None:
     ap.add_argument('--rwatch', default='', help='LO-HI: log CPU reads of that hex range (first 400) to <run>/rwatch.log')
     ap.add_argument('--textlog', action='store_true', help='log every string the game selects (frame bank pointer) to <run>/text.log')
     ap.add_argument('--calltrace', action='store_true', help='log the stack at the string picker (0x10c3) to <run>/calltrace.log')
+    ap.add_argument('--marks', action='store_true', help='log leftover-Japanese markers on screen (tools/emu/marks.lua) to <run>/marks.log')
     ap.add_argument('--dump', default='', metavar='wram,vram,sram,hram,oam,rom', help='write these memories at the end')
     ap.add_argument('--name', default='', help='run directory name (default: from the words)')
     ap.add_argument('--list', action='store_true')
@@ -128,6 +129,8 @@ def main() -> None:
            'PM_SET': ','.join(filter(None, sets)), 'PM_SRAM': str(Path(a.sram).resolve()) if a.sram else '', 'PM_POKE': a.poke, 'PM_SHOT': str(a.shot), 'PM_DUMP': a.dump,
            'PM_FRAMES': str(a.frames) if a.frames else '', 'PM_TEXTLOG': str(run / 'text.log') if a.textlog else '',
            'PM_WATCH': a.watch, 'PM_CALLTRACE': '1' if a.calltrace else '', 'PM_RWATCH': a.rwatch}
+    if a.marks:
+        env['PM_MARKS'] = str(run / 'marks.log')
     if a.save:
         env['PM_SAVE_TO'] = str(STATES / f'{a.save}.mss')
     frames = a.frames or a.wait + a.every * (len(presses) + a.tail)

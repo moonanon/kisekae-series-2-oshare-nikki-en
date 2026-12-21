@@ -211,3 +211,4 @@ emu.addEventCallback(function()
     emu.stop(1)
   end
 end, emu.eventType.endFrame)
+if os.getenv("PM_MARKS") and os.getenv("PM_MARKS") ~= "" then dofile(os.getenv("PM_REPO") .. "/tools/emu/marks.lua") end

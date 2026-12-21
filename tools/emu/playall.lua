@@ -53,3 +53,4 @@ emu.addEventCallback(function()
   elseif texts > 0 and since - last_text > 900 then finish("QUIET")
   elseif texts == 0 and since > 900 then finish("NOTEXT") end
 end, emu.eventType.endFrame)
+if os.getenv("PM_MARKS") and os.getenv("PM_MARKS") ~= "" then dofile(os.getenv("PM_REPO") .. "/tools/emu/marks.lua") end

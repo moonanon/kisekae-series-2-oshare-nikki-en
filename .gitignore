@@ -21,6 +21,7 @@ reference/
 
 # English text is committed when there is any; the Japanese dump is not
 src/text/*
+!src/text/windows-seen.json
 !src/text/.gitkeep
 !src/text/script-en.json
 !src/text/script-en.tsv

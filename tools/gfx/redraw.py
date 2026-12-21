@@ -315,7 +315,7 @@ def apply_town(rom: bytes, mods: dict, uses: dict) -> None:
             mods[after] = data[split:]
 
 
-def apply(rom: bytearray, qol=()) -> dict:
+def apply(rom: bytearray, qol=(), mark: bool = False) -> dict:
     blocks, _, _ = static_scan.blocks(bytes(rom))
     uses = {}
     for b in blocks:
@@ -353,6 +353,10 @@ def apply(rom: bytearray, qol=()) -> dict:
         if bytes(rom[at:at + len(old)]) != old:
             raise SystemExit(f'CODE patch at {at:#x}: unexpected bytes {bytes(rom[at:at + len(old)]).hex()}')
         rom[at:at + len(new)] = new
+    import jp_scan
+    leftovers = jp_scan.leftovers({k: mods.get(k, u[0]['data']) for k, u in uses.items() if u[0].get('dest', 0x8000) < 0x9800})
+    if mark:
+        jp_scan.mark(leftovers, mods, uses)
     banks = iter(GFX_BANKS)
     bank, used = next(banks), 1
     for key, data in mods.items():
@@ -366,4 +370,4 @@ def apply(rom: bytearray, qol=()) -> dict:
             rom[u['de_at']:u['de_at'] + 2] = cpu.to_bytes(2, 'little')
             rom[u['c_at']] = bank
         used += len(stream)
-    return {'blocks': len(mods), **extra}
+    return {'blocks': len(mods), 'leftovers': leftovers, **extra}
