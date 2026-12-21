@@ -52,6 +52,9 @@ COPIES = [((0x5d, 0x4001), 0x20, 0x32), ((0x5d, 0x59b9), 0x20, 0x32)]
 
 
 SCREENS = [
+    # title こうえん: its last two letters were shared with しょじきん and まえのリスト
+    {'name': 'park menu', 'tiles': (0x53, 0x4d6c), 'map': (0x53, 0x5064), 'blank': 0xd0, 'free': range(0x60, 0x6c), 'strips': [
+        {'text': 'Park', 'alloc': True, 'at': (1, 4), 'old': 4}]},
     {'name': 'shop menu', 'tiles': (0x5b, 0x6af4), 'map': (0x5c, 0x7749), 'blank': 0xd0, 'free': range(0x13, 0x60), 'strips': [
         {'at': (2, 2), 'old': 5, 'alloc': True, 'text': 'Boutique'},
         {'at': (4, 2), 'old': 2, 'alloc': True, 'text': 'Shoes'},
@@ -334,6 +337,8 @@ def apply(rom: bytearray, qol=()) -> dict:
     sched.apply(rom, mods, uses)
     import title
     title.apply(rom, mods, uses)
+    import notice
+    notice.apply(mods, uses)
     import friends
     friends.apply(rom, mods, uses)
     import lists
