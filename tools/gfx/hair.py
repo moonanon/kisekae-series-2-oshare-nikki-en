@@ -3,8 +3,9 @@
 All edits are to the game's LZ data (lz.py):
 - text-box face: every palette block holding the face colours gets a brown palette in the unused BG slot 7, and every
   attribute map that shows the face points its cells there (the mouth and collar cells keep the original palette);
-- expression sprites (eyes and brows laid over the face): moved to a brown copy of their palette in the unused OBJ
-  slot 7; the mouth sprites keep theirs, so the lips stay pink;
+- expression sprites (eyes and brows laid over the face): their own palette, OBJ slot 2, turns brown. Slot 7 is not free:
+  many scenes put a person's colours there. The resting mouth shares slot 2 and lies exactly on the background mouth, so
+  its two pink corners become see-through; two rarer mouths (worried, and with eyes shut) get brown corners;
 - walking sprite: its one hair-and-dress colour becomes the hair brown;
 - Compact (makeup) portrait: its two hair colours become the standing sprite's two.
 Screens are found by their contents: the face is a fixed block of 4 x 5 tile numbers in a tile map, and its attribute
@@ -25,13 +26,11 @@ FACE_CELLS = [(r, c) for r in range(5) for c in range(4) if not (r == 4 and c in
 # Sprite palette blocks holding the face colours (beside the BG blocks of the screens whose face changes expression).
 EYE_PALS = ((0x4b, 0x47bf), (0x53, 0x426d), (0x5c, 0x7c53))
 EYE_PAL = words(0x7fff, 0x7fff, 0x010f, 0x0045)          # the original slot 2 with brown for its pink and dark
-# The expression sprites: 9 frame pointers in bank 4, each a list of (dy, dx, tile, attr) ending in 0x80.
-FRAMES, N_FRAMES, MOUTH_DY = (0x04, 0x4001), 9, 0x0e
+# The resting mouth (sprite tile 22) in the blocks that hold the expression tiles, and the same without its pink corners.
+MOUTH = bytes.fromhex('000000007c82ba7cfe007c0038000000')
+MOUTH_CLEAR = bytes.fromhex('000000007c00ba38fe007c0038000000')
+MOUTH_SIZES, MOUTH_BLOCKS = (640, 2048), 17
 WALK = (0x50, 0x5b62)
-# Those screens copy only sprite palettes 1-2 out of the block: bank 0 0x0e46 unpacks it to c4f1, then copies the range.
-# A call put in front of the copy also takes slot 7 (to its fade target, c278) when the buffer holds EYE_PAL there.
-COPY_CALL, HOOK = 0x0e55, 0x3f40              # `ld hl,c4f1` after the unpack; free space in bank 0
-HOOK_CODE = bytes.fromhex('fa2dc5 fe0f 2015 fa2ec5 fe01 200e 2129c5 1178c2 0608 2a 12 13 05 20fa 21f1c4 c9'.replace(' ', ''))
 COMPACT = (0x4d, 0x6306, 0x6c3f)      # bank, first palette block, end of the run of blocks
 
 
@@ -43,10 +42,10 @@ def key_of(pos):
     return pos // 0x4000, pos % 0x4000 + 0x4000
 
 
-def stream(rom, pos):
+def stream(rom, pos, sizes=(64, 160, 256, 576, 640)):
     """-> (data, end) for a believable stream at pos, else None."""
     size = rom[pos] | rom[pos + 1] << 8
-    if size not in (64, 160, 256, 576):
+    if size not in sizes:
         return None
     try:
         data, end = lz.decompress(rom, pos)
@@ -99,8 +98,9 @@ def find(rom: bytes):
     return pals, attrs, lonely
 
 
-def refs(rom: bytes, key: tuple[int, int], static: list) -> list[dict]:
-    """Every place that names the stream: `ld de,addr` with `ld c,bank` beside it, or a 3-byte table entry."""
+def refs(rom: bytes, key: tuple[int, int], static: list, tables: bool = True) -> list[dict]:
+    """Every place that names the stream: `ld de,addr` with `ld c,bank` beside it, or (with `tables`) a 3-byte table entry.
+    Leave `tables` off for blocks that only code loads: other data can hold the same three bytes (01:5a06 does)."""
     bank, addr = key
     lo, hi = addr & 0xff, addr >> 8
     found = {b['de_at']: b['c_at'] for b in static if (b['bank'], b['src']) == key}
@@ -113,7 +113,7 @@ def refs(rom: bytes, key: tuple[int, int], static: list) -> list[dict]:
                     found[i + 1] = j + 1
                     break
         i = rom.find(pat, i + 1)
-    for table in (0x01, 0x02, 0x07, 0x08):       # the banks that hold graphics tables
+    for table in (0x01, 0x02, 0x07, 0x08) if tables else ():       # the banks that hold graphics tables
         i = rom.find(bytes((lo, hi, bank)), table * 0x4000, (table + 1) * 0x4000)
         while i >= 0:
             found[i] = i + 2
@@ -121,34 +121,14 @@ def refs(rom: bytes, key: tuple[int, int], static: list) -> list[dict]:
     return [{'de_at': de, 'c_at': c} for de, c in sorted(found.items())]
 
 
-def patch_eye_sprites(rom: bytearray) -> int:
-    assert rom[COPY_CALL:COPY_CALL + 3] == bytes.fromhex('21f1c4') and set(rom[HOOK:HOOK + len(HOOK_CODE)]) == {0xff}
-    rom[COPY_CALL:COPY_CALL + 3] = bytes((0xcd, HOOK & 0xff, HOOK >> 8))
-    rom[HOOK:HOOK + len(HOOK_CODE)] = HOOK_CODE
-    base = off(*FRAMES)
-    moved = set()
-    for i in range(N_FRAMES):
-        at = off(FRAMES[0], rom[base + 2 * i] | rom[base + 2 * i + 1] << 8)
-        while rom[at] != 0x80:
-            if rom[at] != MOUTH_DY and rom[at + 3] & 7 == 2:
-                moved.add(at + 3)
-            at += 4
-    if len(moved) != 21:
-        raise SystemExit(f'heroine-hair: expected 21 eye sprites, found {len(moved)}')
-    for at in moved:
-        rom[at] |= 7
-    return len(moved)
-
-
 def apply(rom: bytearray, mods: dict, uses: dict) -> dict:
     """Edit the streams into `mods` (redraw.py compresses them into free banks and repoints every reference)."""
-    sprites = patch_eye_sprites(rom)
     rom = bytes(rom)
     static = static_scan.blocks(rom)[0]
 
-    def edit(key):
+    def edit(key, tables=True):
         known = {u['de_at']: u for u in uses.get(key, [])}
-        for u in refs(rom, key, static):
+        for u in refs(rom, key, static, tables):
             known.setdefault(u['de_at'], u)
         if not known:
             raise SystemExit(f'heroine-hair: nothing names {key[0]:02x}:{key[1]:04x}')
@@ -175,7 +155,15 @@ def apply(rom: bytearray, mods: dict, uses: dict) -> dict:
     for key in EYE_PALS:
         data = edit(key)
         assert data[2 * 8 + 4:2 * 8 + 8] == words(0x28da, 0x0007), key
-        data[7 * 8:8 * 8] = EYE_PAL
+        data[2 * 8:3 * 8] = EYE_PAL
+
+    mouths = [key_of(pos) for pos in range(0x40 * 0x4000, 0x60 * 0x4000)
+              if (t := stream(rom, pos, MOUTH_SIZES)) and t[0].find(MOUTH) % 16 == 0]
+    if len(mouths) != MOUTH_BLOCKS:
+        raise SystemExit(f'heroine-hair: expected {MOUTH_BLOCKS} blocks with the mouth, found {len(mouths)}')
+    for key in mouths:
+        data = edit(key, tables=False)
+        data[:] = data.replace(MOUTH, MOUTH_CLEAR)
 
     walk = edit(WALK)
     walk[3 * 8 + 4:3 * 8 + 6] = words(0x010f)
@@ -194,4 +182,4 @@ def apply(rom: bytearray, mods: dict, uses: dict) -> dict:
                 edit((bank, addr))[:] = new
                 compact += 1
         addr = stop % 0x4000 + 0x4000
-    return {'face screens': len(attrs), 'eye sprites': sprites, 'compact palettes': compact}
+    return {'face screens': len(attrs), 'mouth blocks': len(mouths), 'compact palettes': compact}
