@@ -4,6 +4,8 @@ Digits and A-Z are the game's own codes (0x01-0x24: '0' is 0x01). Lowercase lett
 hiragana codes (so leftover Japanese kana in a mixed build reads as garbage); ASCII look-alikes replace the game's marks
 (？！。、…／（）♥). The space is the ideographic space 0x00, 3 px wide.
 """
+from functools import lru_cache
+
 import font
 
 FONT_ROM = 0x100001            # bank 64 CPU 0x4001
@@ -14,6 +16,7 @@ ENGLISH = {**{str(i): 1 + i for i in range(10)}, **{chr(65 + i): 0x0b + i for i 
 SPACE_PX = 3
 
 
+@lru_cache(maxsize=None)
 def widths() -> list[int]:
     w = [8] * 256
     for ch, code in ENGLISH.items():

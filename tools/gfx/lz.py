@@ -43,14 +43,18 @@ def compress(data: bytes) -> bytes:
     out = bytearray((n & 0xff, n >> 8, esc))
     i = 0
     while i < n:
+        # longest match, lowest position on a tie: each find only looks for something longer than the best so far
         best, pos = 0, 0
-        if n - i >= 4:
-            for q in range(0, min(i, 0x1000)):
-                k = 0
-                while i + k < n and data[q + k] == data[i + k] and k < 255:
-                    k += 1
-                if k > best:
-                    best, pos = k, q
+        limit, stop = min(n - i, 255), min(i, 0x1000)
+        q = data.find(data[i:i + 4], 0, stop + 3) if limit >= 4 else -1
+        while 0 <= q < stop:
+            k = max(best + 1, 4)
+            while k < limit and data[q + k] == data[i + k]:
+                k += 1
+            best, pos = k, q
+            if best >= limit:
+                break
+            q = data.find(data[i:i + best + 1], q + 1, stop + best)
         # a token costs 3 bytes (4 when long); only worth it from 4 bytes on, and the escape byte must stay unique
         if best >= 4:
             ln = best
