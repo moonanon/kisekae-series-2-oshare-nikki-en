@@ -1,6 +1,6 @@
 # Kisekae Series 2: Oshare Nikki, English Translation
 
-This is an English translation for *(Kisekae Series 2: Oshare Nikki, roughly "Dress-Up Series 2: Fashion Diary")*.
+This is an English translation of *Kisekae Series 2: Oshare Nikki* (roughly "Dress-Up Series 2: Fashion Diary").
 
 This repository holds the translation's source: the build tools, the patch code and the English script
 (`src/text/script-en.tsv`). It does not contain the game, and no patch file is released: you build the English ROM from
@@ -12,7 +12,7 @@ translation: natural English, each character's own voice (Reika's "Ohohoho!", Mi
 person, Ginji's stagey flourishes), keeping the meaning, jokes and tone of the Japanese. Puns and sayings are adapted, never
 just romanized.
 
-**Status:** The whole script is translated and inserted, with a variable-width font in dialogue. The
+**Status: v1.1.** The whole script is translated and inserted, with a variable-width font in dialogue. The
 menus, name entry, schedule, status, shops, closet, phone, location menu, item names and the title logo are in English.
 
 # About the Game
@@ -117,11 +117,12 @@ It stops with a message if the ROM is missing or is not the dump above.
 
 ## Optional patches
 
-### Hair consistency (WIP)
+### Hair consistency
 
 In the original game the heroine's hair changes colour from picture to picture: pink-red in the text-box face, red on the
 walking sprite, a warmer brown in the makeup compact, and brown on the standing sprite. This option gives her the same hair
-color as the standing sprite's brown, including her eyebrows and lashes in the text box. Her lips stay as they were.
+color as the standing sprite's brown, including her eyebrows and lashes in the text box. Her lips stay as they were, but for a few corner pixels in two rarer
+expressions.
 
     .venv/bin/python tools/build.py --qol heroine-hair
 
@@ -134,6 +135,12 @@ dress in one colour, so her dress turns brown there too.
 | With other people | ![Breakfast, original](docs/screenshots/hair-breakfast-before.png) | ![Breakfast, patched](docs/screenshots/hair-breakfast-after.png) |
 | Compact | ![Compact, original](docs/screenshots/hair-compact-before.png) | ![Compact, patched](docs/screenshots/hair-compact-after.png) |
 | Walking sprite | ![Room, original](docs/screenshots/hair-room-before.png) | ![Room, patched](docs/screenshots/hair-room-after.png) |
+
+## Known issues
+
+- In the shop, Items and Outfits lists, names sit level with the top half of their icon, as in the original.
+- The Park menu title and the "Game Boy Color only" notice for older Game Boys are new in v1.1 and were not yet seen in play.
+- About a quarter of the lines are drawn in windows the layout check has not measured; a line there could still break badly.
 
 *Kisekae Series 2: Oshare Nikki* © 2001 Victor Interactive Software. This is an unofficial, non-commercial fan translation,
 not affiliated with or endorsed by the rights holders. Never distribute the ROM, original or patched.
