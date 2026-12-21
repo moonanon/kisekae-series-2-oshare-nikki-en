@@ -31,16 +31,15 @@ SPEC = {
     # Items screen title
     (0x4c, 0x72b7): [(0x18, 4, 'Items')],
     # Save screen: slot title ("File" + digit), empty-slot text (map cells 0-3 and 0c, 0d-11 of this block)
-    (0x59, 0x4f3c): [(0x30, 4, 'File'), (0x3c, 1, ' '), (0x3d, 5, 'empty')],
+    (0x59, 0x4f3c): [(0x30, 4, 'File'), (0x3c, 1, ' '), (0x3d, 5, 'Empty')],
     # Melody screen: "メロディ" (tiles 0x79-0x7c to 0x9000; the digit tiles stay)
     (0x5c, 0x73f3): [(0x79, 4, 'Melody')],
     # Outfits list hint: "ページきりかえ／" and "セレクトボタン"
     **{key: [(0x70, 8, 'Change page:'), (0x78, 7, 'SELECT')] for key in ((0x53, 0x688d), (0x5b, 0x66ba))},
-    # shop lists: "しょじきん" and the "▲まえ ▼つぎのリスト" line (the arrows are their own tiles)
-    **{(0x53, at): [(0x6e, 5, 'Money'), (0x76, 3, 'Prev'), (0x7a, 6, 'Next list')] for at in (0x6306, 0x4d6c, 0x54b3, 0x4610, 0x5b9d)},
-    (0x5c, 0x59a1): [(0x76, 3, 'Prev'), (0x7a, 6, 'Next list')],
-    # mail address list: "メール アドレス" and the same line
-    (0x5c, 0x4d69): [(0x6d, 3, '  Mail'), (0x70, 4, 'list'), (0x76, 3, 'Prev'), (0x7a, 6, 'Next list')],
+    # shop lists: "しょじきん" (the "▲まえ ▼つぎのリスト" line is in lists.py)
+    **{(0x53, at): [(0x6e, 5, 'Money')] for at in (0x6306, 0x4d6c, 0x54b3, 0x4610, 0x5b9d)},
+    # mail address list: "メール アドレス"
+    (0x5c, 0x4d69): [(0x6d, 3, '  Mail'), (0x70, 4, 'list')],
     (0x5c, 0x53ed): [(0x7d, 3, 'Mail')],
     # sending and receiving: "そうしん" and "じゅしん" share tiles, so only "Mail" is kept; "送信中"
     (0x5d, 0x4001): [(0x00, 3, 'Mail'), (0x03, 6, ''), (0x20, 3, 'Wait...')],
