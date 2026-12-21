@@ -52,7 +52,7 @@ The game's own advice: friends praise an outfit whose **clothes, shoes and hat s
 | Elegant | Tokaimachi | Lily Dress 1000 (Summer); Layered Dress 1000 (Summer, Autumn); Spangle Dress 800 (Winter) |
 
 **Patterns.** You can put a new pattern on your clothes, shoes or hats and save up to four outfit patterns. Ideas for
-fabrics come to you as you go: Arabesque, Round Dots, Marble B, Polka Dot B, Check A, Check B, Red Snake, Fire, Checkerboard, Sequins, Star, Tiny Flowers, Rainbow, Wisteria.
+fabrics come to you as you go: Arabesque, Round Dots, Marble B, Polka Dot B, Check A, Check B, Red Snake, Fire, Checkered, Sequins, Star, Tiny Flowers, Rainbow, Wisteria.
 
 **Special outfits** come from your story and activities, not the racks: school uniforms, gym clothes, tennis wear, work
 uniforms, swimsuits, pajamas, a yukata, a kimono, ski wear and a wedding dress.

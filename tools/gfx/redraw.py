@@ -337,6 +337,8 @@ def apply(rom: bytearray, qol=()) -> dict:
     title.apply(rom, mods, uses)
     import friends
     friends.apply(rom, mods, uses)
+    import lists
+    lists.apply(rom, mods, uses)
     import nameslots
     nameslots.apply(rom)
     extra = {}
