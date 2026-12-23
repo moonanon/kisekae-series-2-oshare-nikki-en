@@ -28,9 +28,10 @@ ITEM_POOL = [*range(0x1c, 0x34), 0x3a, 0x3b, *range(0x3c, 0x40), *range(0x50, 0x
 SAVE = (0x59, 0x4f3c)
 SAVE_ROW, SAVE_TILES = '0405060708090a0b', range(0x34, 0x3c)   # bank 2 names them 04-0b (tiles from 0x8d00)
 
-# The slot's date was "4月 1しゅう" over "（月よう）", one tile for the weekday. Now "Month 4" over "Week 1 Mon": the labels go
-# into the 8x8 slot map, the number addresses move, and a small routine writes the weekday's two tiles.
-SAVE_MONTH, SAVE_WEEK, SAVE_DAYS = 1, 4, 0x20       # places in the block; its tile 0 is number 0xd0
+# The slot's date was "4月 1しゅう" over "（月よう）", one tile for the weekday. Now "Apr" over "Week 1 Mon": "Week" goes
+# into the 8x8 slot map, the number addresses move, a small routine writes the weekday's two tiles and months.py the month.
+SAVE_MONTHS = (1, 7)                                # two places a slot, filled in by months.py
+SAVE_WEEK, SAVE_DAYS = 4, 0x20       # places in the block; its tile 0 is number 0xd0
 DAYS = ('Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun')
 SAVE_DAY_CODE = 0x7b00                               # bank 2, in the empty run 7a6a-7fff
 
@@ -45,8 +46,8 @@ def save_date(rom: bytearray, tiles: bytearray) -> None:
             raise SystemExit(f'save date: 02:{addr:04x} is not what it was')
         rom[o:o + len(new)] = new
 
-    tiles[16 * 7:16 * 15] = bytes(16 * 8)            # the weekday kanji
-    for place, cells, text in ((SAVE_MONTH, 3, 'Month'), (SAVE_WEEK, 3, 'Week'), *((SAVE_DAYS + 2 * i, 2, d) for i, d in enumerate(DAYS))):
+    tiles[16 * 1:16 * 15] = bytes(16 * 14)           # the old letters and weekday kanji
+    for place, cells, text in ((SAVE_WEEK, 3, 'Week'), *((SAVE_DAYS + 2 * i, 2, d) for i, d in enumerate(DAYS))):
         if cells_for(text) > cells and narrow.width(text) > 8 * cells:
             raise SystemExit(f'save date: {text!r} is wider than {cells} cells')
         raw = narrow.strip(cells, [(text, 0)])
@@ -54,17 +55,9 @@ def save_date(rom: bytearray, tiles: bytearray) -> None:
             raise SystemExit(f'save date: {text!r} has no room to move down')
         # one pixel down, onto the numbers' baseline
         tiles[16 * place:16 * (place + cells)] = b''.join(bytes(2) + raw[16 * c:16 * c + 14] for c in range(cells))
-    swap(0x76e8, 'd0d0d8d0d0d4d5d6', bytes.fromhex('d1d2d3d0d0d0d0d0'))
+    swap(0x76e8, 'd0d0d8d0d0d4d5d6', bytes([0xd0] * 8))
     swap(0x76f8, 'd0edd0d7d6eed0d0', bytes.fromhex('d4d5d6d0d0d0d0d0'))
     swap(0x76cc, '00', b'\xff')                      # an empty slot says "Empty", on one row
-    # month: a single digit lands above the week's; 10 to 12 have their own code and go one cell further, clear of "Month"
-    for tens, ones, first, single, blank, two in (
-            (0x81, 0x82, 0x7522, 0x754c, 0x7563, ((0x756f, 0x7578), (0x7584, 0x758d), (0x7599, 0x75a2))),
-            (0x8b, 0x8c, 0x763c, 0x7666, 0x767d, ((0x7689, 0x7692), (0x769e, 0x76a7), (0x76b3, 0x76bc)))):
-        moves = [(first, tens, 3), (blank, tens, 3), (single, ones, 3)]
-        moves += [m for x, y in two for m in ((x, tens, 4), (y, ones, 4))]
-        for a, cell, by in moves:
-            swap(a, f'21{cell:02x}98', bytes([0x21, cell + by, 0x98]))
     swap(0x7514, '218598', bytes.fromhex('21c598'))  # week number, down to the second row
     swap(0x762e, '218f98', bytes.fromhex('21cf98'))
     call = bytes([0xcd, SAVE_DAY_CODE & 0xff, SAVE_DAY_CODE >> 8]) + bytes(5)

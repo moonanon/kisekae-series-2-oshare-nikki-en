@@ -135,16 +135,17 @@ def apply_makeup(rom: bytearray, mods: dict, uses: dict) -> None:
 
 # Status screen date header. The engine draws the season and the time of day into small tile windows (a record in bank 1:
 # map address, VRAM address, size) and writes the weekday cell and month digits from code in bank 0x25. English needs wider
-# windows, so the records point at free tiles and the weekday code writes three cells: "Mon" = 3 tiles at WEEKDAY.
+# windows, so the records point at free tiles, months.py replaces the month digits and the weekday code writes three cells: "Mon" = 3 tiles at WEEKDAY.
 WEEKDAY = 0x4d                  # 7 weekdays x 3 tiles: 0x4d-0x61
 SEASON, TIME = 0x6b, 0x71       # dynamic windows: 6 and 8 tiles
+STATUS_MONTH = 0x62             # the month's name, two tiles filled in by months.py
 HEADER_CELLS = [(1, c, SEASON + c - 2) for c in range(2, 8)] + [(5, c, TIME + c - 2) for c in range(2, 10)] + \
-    [(2, 2, 0x62), (2, 3, 0x63), (2, 4, 0x64), (2, 5, 0x65), (3, 2, 0x7c), (3, 3, 0x7d), (3, 4, 0x7e)]
-HEADER_CLEAR = [(1, 8), (1, 9), (1, 10), (3, 6), (3, 7), (3, 8), (4, 5), (4, 6), (4, 7), (4, 8), (4, 9), (4, 10), (5, 10)]
+    [(2, 2, STATUS_MONTH), (2, 3, STATUS_MONTH + 1), (3, 2, 0x7c), (3, 3, 0x7d), (3, 4, 0x7e)]
+HEADER_CLEAR = [(2, 4), (2, 5), (2, 6), (2, 7), (1, 8), (1, 9), (1, 10), (3, 6), (3, 7), (3, 8), (4, 5), (4, 6), (4, 7), (4, 8), (4, 9), (4, 10), (5, 10)]
 STATUS_HEADER = {'name': 'status header', 'tiles': (0x56, 0x76d7), 'map': (0x56, 0x7a8e), 'blank': 0xd0, 'free': range(0), 'strips': (
     [{'tiles': [WEEKDAY + 3 * i + k for k in range(3)], 'text': d} for i, d in enumerate(('Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun'))] +
     [{'tiles': list(range(SEASON, SEASON + 14)), 'text': ''},
-     {'tiles': [0x62, 0x63, 0x64, 0x65], 'text': 'Month'}, {'tiles': [0x7c, 0x7d, 0x7e], 'text': 'Week'}]),
+     {'tiles': [STATUS_MONTH, STATUS_MONTH + 1], 'text': ''}, {'tiles': [0x7c, 0x7d, 0x7e], 'text': 'Week'}]),
     'cells': HEADER_CELLS, 'clear': HEADER_CLEAR}
 SCREENS.append(STATUS_HEADER)
 
@@ -156,8 +157,6 @@ CODE = [
                                               0xf5, 0xcd, 0xc1, 0x09, 0xf1, 0x22, 0x3c, 0x15, 0x20, 0xf6, 0xc9])),
     # bank 0x25 header routine: replace "ld hl,98a2 / ld a,(c578) / add a,d8 / push af / call 09c1 / pop af / ld (hl),a"
     (0x25 * 0x4000 + 0x46d9 - 0x4000, bytes.fromhex('21a298fa78c5c6d8f5cdc109f177'), bytes([0xcd, WEEKDAY_CODE & 0xff, WEEKDAY_CODE >> 8] + [0] * 11)),
-    # month digits one row down, after "Month" (cells 6 and 7 of the row)
-] + [(0x25 * 0x4000 + a - 0x4000, bytes([0x21, 0x26, 0x98]), bytes([0x21, 0x46, 0x98])) for a in (0x4692, 0x46a3, 0x46b6, 0x46c9)] + [
     # season window: 6 tiles at SEASON; time-of-day window: 8 tiles at TIME (bank 1, records at 5e4d and 5e56)
     (0x5e4d, bytes.fromhex('429800900120000200'), bytes([0x42, 0x98]) + (0x9000 + 16 * SEASON).to_bytes(2, 'little') + bytes([0x01]) + (6 * 16).to_bytes(2, 'little') + bytes([0x02, 0x00])),
     (0x5e56, bytes.fromhex('c598209001400002 02'.replace(' ', '')), bytes([0xc5, 0x98]) + (0x9000 + 16 * TIME).to_bytes(2, 'little') + bytes([0x01]) + (8 * 16).to_bytes(2, 'little') + bytes([0x02, 0x02])),
@@ -343,6 +342,8 @@ def apply(rom: bytearray, qol=(), mark: bool = False) -> dict:
     friends.apply(rom, mods, uses)
     import lists
     lists.apply(rom, mods, uses)
+    import months
+    months.apply(rom, STATUS_MONTH)
     import nameslots
     nameslots.apply(rom)
     extra = {}

@@ -2,9 +2,9 @@
 
 Top bar (BG row 1, written by a routine in bank 1 at 0x56e4 from the table at 0x5f15) and bottom bar (window row 1, block
 4b:5af5; month and week digits written by the bank 6 routine at 0x6042) were `4月 だい1しゅう (月よう)` with the digits drawn
-into single cells. English layout, cells of the 20-cell row:
+into single cells. English layout, cells of the 20-cell row ("Apr Week 1 Mon"; the month's tiles are drawn by months.py):
 
-    0 border | 1-3 "Month" | 5-6 month digits | 8-10 "Week" | 11 week digit | 13-14 weekday
+    0 border | 1-2 month | 4-6 "Week" | 7 week digit | 9-10 weekday (top) or 9-13 "Schedule" (bottom)
 
 Every screen that shows the header loads the shared block 4a:7e86 to 0x8d00 (tile ids 0xd0-0xef; five sites). The label tiles go
 into that block: ids 0xea-0xee (month digits 10-12 and the parentheses, unused now), and an extension 0xf0-0xfe (0xff is the blank
@@ -22,19 +22,20 @@ SITE = 0x19c2a                      # bank 6: `ld de,7caf / ld c,4a` of the sche
 EXT_BASE = 0xa4                     # first schedule-only tile id (tile 32 of its 4a:7caf copy)
 HDR_KEY = (0x4a, 0x7e86)            # shared header block, 32 tiles at 0x8d00 (ids 0xd0-0xef)
 HDR_BASE = 0xd0
-MONTH = (0xea, 0xeb, 0xec)          # "Month", 3 tiles
+MONTH = (0xea, 0xeb)                # the month's name, filled in by months.py
 WEEK = (0xed, 0xee, 0xf0)           # "Week", 3 tiles
 DAYS = 0xf1                         # 7 weekdays x 2 tiles: 0xf1-0xfe
 SCHED = 0xa4                        # "Schedule", 5 tiles (schedule screen only)
+BAR_MONTH = (0xa9, 0xaa)            # the bottom bar's month, which can be a later one than the top bar's
 WEEKDAYS = ('Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun')
 SCHEDULE_TEXT = 'Schedule'
-TOP_ROW = bytes([0x8c, *MONTH, 0xd0, 0xd0, 0xd0, 0xd0, *WEEK, 0xd0, 0xd0, 0xd0, 0xd0, 0xd0, 0xd0, 0xd0, 0xd0, 0x8c])
-WINDOW_ROW = bytes([0xd0, *MONTH, 0xd0, 0xd0, 0xd0, 0xd0, *WEEK, 0xd0, 0xd0, SCHED, SCHED + 1, SCHED + 2, SCHED + 3, SCHED + 4,
-                    0xd0, 0xd0])
+TOP_ROW = bytes([0x8c, *MONTH, 0xd0, *WEEK, *[0xd0] * 12, 0x8c])
+WINDOW_ROW = bytes([0xd0, *BAR_MONTH, 0xd0, *WEEK, 0xd0, 0xd0, *range(SCHED, SCHED + 5), *[0xd0] * 6])
 TOP_TABLE = 0x5f15
 OLD_TOP_ROW = bytes.fromhex('8cd0d0d8d0d0d2d3d0d4d5d6d0d0edd8d7d6ee8c')
-WEEKDAY_CODE = 0x3f20               # bank 0, free: writes the two weekday cells at 0x982d from tile DAYS + 2 * weekday
+WEEKDAY_CODE = 0x3f20               # bank 0, free: writes the two weekday cells at 0x9829 from tile DAYS + 2 * weekday
 WEEKDAY_SITE = 0x5749               # bank 1: `ld hl,982f / call 09c1 / ld a,(c578) / add a,d8 / ld (hl),a`
+WEEK_SITE = 0x57eb                  # bank 1: `ld hl,9828`, the week digit's cell
 OLD_WEEKDAY = bytes.fromhex('212f98cdc109fa78c5c6d877')
 CAL_LETTERS = {0x01: 'M', 0x08: 'T', 0x0f: 'W', 0x16: 'T', 0x04: 'F', 0x09: 'S', 0x10: 'S'}   # tiles of block 4b:5731
 CAL_FRAMED = (0x04, 0x09, 0x10)      # right page: columns 0-1 are the page edge
@@ -49,9 +50,10 @@ def strip_tiles(text: str, n: int) -> list[bytes]:
 def header_tiles() -> dict:
     """-> {tile id: 16 bytes} of the shared header block."""
     out = {}
-    for ids, text in ((MONTH, 'Month'), (WEEK, 'Week')):
-        for i, t in zip(ids, strip_tiles(text, 3)):
-            out[i] = t
+    for i, t in zip(WEEK, strip_tiles('Week', 3)):
+        out[i] = t
+    for i in MONTH:
+        out[i] = bytes(16)
     for d, day in enumerate(WEEKDAYS):
         for k, t in enumerate(strip_tiles(day, 2)):
             out[DAYS + 2 * d + k] = t
@@ -59,7 +61,7 @@ def header_tiles() -> dict:
 
 
 def schedule_tiles() -> bytes:
-    return b''.join(strip_tiles(SCHEDULE_TEXT, 5))
+    return b''.join(strip_tiles(SCHEDULE_TEXT, 5)) + bytes(16 * len(BAR_MONTH))
 
 
 def draw_letter(data: bytearray, t: int, ch: str) -> None:
@@ -98,34 +100,16 @@ def apply(rom: bytearray, mods: dict, uses: dict) -> None:
     # 2. top bar table and the code that writes its digits and weekday
     assert bytes(rom[TOP_TABLE:TOP_TABLE + 20]) == OLD_TOP_ROW, bytes(rom[TOP_TABLE:TOP_TABLE + 20]).hex()
     rom[TOP_TABLE:TOP_TABLE + 20] = TOP_ROW
-    for lo, hi, old, new in ((0x5740, 0x57f8, 0x21, 0x25), (0x5740, 0x57f8, 0x22, 0x26), (0x5740, 0x57f8, 0x28, 0x2b)):
-        pat = bytes((0x21, old, 0x98))
-        i, n = lo, 0
-        while i < hi:
-            if bytes(rom[i:i + 3]) == pat:
-                rom[i + 1] = new
-                n += 1
-                i += 3
-            else:
-                i += 1
-        assert n >= 1, (hex(old), n)
+    assert bytes(rom[WEEK_SITE:WEEK_SITE + 3]) == bytes.fromhex('212898')
+    rom[WEEK_SITE + 1] = 0x27
     assert bytes(rom[WEEKDAY_SITE:WEEKDAY_SITE + 12]) == OLD_WEEKDAY, bytes(rom[WEEKDAY_SITE:WEEKDAY_SITE + 12]).hex()
     assert all(b == 0xff for b in rom[WEEKDAY_CODE:WEEKDAY_CODE + 24]), 'weekday code space not free'
     rom[WEEKDAY_SITE:WEEKDAY_SITE + 12] = bytes([0xcd, WEEKDAY_CODE & 0xff, WEEKDAY_CODE >> 8] + [0] * 9)
-    rom[WEEKDAY_CODE:WEEKDAY_CODE + 24] = bytes([0x21, 0x2d, 0x98, 0xfa, 0x78, 0xc5, 0x87, 0xc6, DAYS, 0x16, 0x02, 0xf5, 0xcd, 0xc1,
+    rom[WEEKDAY_CODE:WEEKDAY_CODE + 24] = bytes([0x21, 0x29, 0x98, 0xfa, 0x78, 0xc5, 0x87, 0xc6, DAYS, 0x16, 0x02, 0xf5, 0xcd, 0xc1,
                                                  0x09, 0xf1, 0x22, 0x3c, 0x15, 0x20, 0xf6, 0xc9, 0xff, 0xff])
-    # 3. window bar: map row 1 and the bank 6 routine that writes its digits
+    # 3. window bar: map row 1 (the bank 6 routine writes the week digit into cell 7, where the original had it)
     win = mods.setdefault((0x4b, 0x5af5), bytearray(uses[(0x4b, 0x5af5)][0]['data']))
     win[32:52] = WINDOW_ROW
-    lo, hi = 0x18000 + 0x6042 - 0x4000, 0x18000 + 0x60d8 - 0x4000
-    for old, new in ((0x21, 0x25), (0x22, 0x26), (0x27, 0x2b)):
-        pat = bytes((0x21, old, 0x9c))
-        n = 0
-        for i in range(lo, hi):
-            if bytes(rom[i:i + 3]) == pat:
-                rom[i + 1] = new
-                n += 1
-        assert n >= 1, (hex(old), n)
     # 4. calendar weekday letters
     cal = mods.setdefault((0x4b, 0x5731), bytearray(uses[(0x4b, 0x5731)][0]['data']))
     for t, ch in CAL_LETTERS.items():
