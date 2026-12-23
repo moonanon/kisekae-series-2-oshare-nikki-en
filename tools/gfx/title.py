@@ -7,8 +7,11 @@ bank 0 0x0b7e, which the static scan misses); all are 32 wide at 0x9800 and load
 red); row 0 and column 19 are the pink cloud corner and stay. The English logo is drawn there with Fredoka
 (src/font/Fredoka.ttf, OFL) and cut into the tile ids only the old logo used; white cells take each map's own blank cell.
 
-The menu entry はじめから is five 8x16 sprites (tiles 00-09 of block 5e:7f4f at 0x8000, one kana in the top half of each,
-OBJ colours 2 = fill, 3 = outline) on a small wave; each gets one hand-drawn English letter of "Start".
+The menu entries are 8x16 sprites on a small wave (block 5e:7f4f at 0x8000, OBJ colours 2 = fill, 3 = outline), one kana in
+the top half of each: はじめから is tiles 00-09, つづきから (shown only when a save exists) is 0a-13. Each sprite gets one
+hand-drawn English letter: "Start" in its five, "Continue" in eight (0a-19; 14-1b are unused in play). The wave is eight
+sprite lists an entry, in bank 0x28. A Game Boy line shows ten sprites at most and "Continue" with the hand is ten, so
+"Start" is drawn in the lower half of its sprites, moved up 8 px: they then end above the second entry.
 """
 import sys
 from pathlib import Path
@@ -28,13 +31,24 @@ SIZE, STRETCH, GAP = 22, 1.15, 5                # logo lettering: Fredoka size, 
 HEART = ['.##.##.', '#######', '#######', '.#####.', '..###..', '...#...']
 PALS = {4: ('W', 'O', 'D', 'R'), 5: ('W', 'O', 'P', 'R')}
 
-# "Start": inner strokes (fill), outlined by one pixel of colour 3; one letter per sprite
+# "Start" and "Continue": inner strokes (fill), outlined by one pixel of colour 3; one letter per sprite
 LETTERS = {
     'S': ['.####', '#....', '.###.', '....#', '....#', '####.'],
     't': ['..#..', '#####', '..#..', '..#..', '..#..', '...##'],
     'a': ['.....', '.###.', '....#', '.####', '#...#', '.####'],
     'r': ['.....', '#.##.', '##..#', '#....', '#....', '#....'],
+    'C': ['.####', '#....', '#....', '#....', '#....', '.####'],
+    'o': ['.....', '.###.', '#...#', '#...#', '#...#', '.###.'],
+    'n': ['.....', '####.', '#...#', '#...#', '#...#', '#...#'],
+    'i': ['#', '.', '#', '#', '#', '#'],
+    'u': ['.....', '#...#', '#...#', '#...#', '#...#', '.####'],
+    'e': ['.....', '.###.', '#...#', '#####', '#....', '.####'],
 }
+# the entries' sprite lists in bank 0x28: a table of eight pointers, each list (dy, dx, tile, attributes) a sprite, 0x80 ends it
+WAVE = 0x28 * 0x4000 - 0x4000                   # file offset = WAVE + cpu address
+START_LISTS, CONTINUE_LISTS = 0x4c6c, 0x4d3c
+FRAMES, LIST = 8, 4 * 5 + 1                     # lists an entry, bytes in an original list
+SPARE = 0x7f30                                  # free tail of bank 0x28, after nameentry's routines
 
 
 def tile_px(t: bytes) -> list[list[int]]:
@@ -156,18 +170,49 @@ def cut(tiles: dict, maps: list, img: dict) -> None:
         tiles[code] = bytes(16)
 
 
+def letter(ch: str) -> bytes:
+    """One outlined letter as an 8x8 tile."""
+    pts = {(x + 1, y + 1) for y, row in enumerate(LETTERS[ch]) for x, c in enumerate(row) if c == '#'}
+    px = [[0] * 8 for _ in range(8)]
+    for x, y in ring(pts):
+        px[y][x] = 3
+    for x, y in pts:
+        px[y][x] = 2
+    return px_tile(px)
+
+
 def sprites(data: bytearray) -> None:
-    for i, ch in enumerate('Start'):
-        g = LETTERS[ch]
-        pts = {(x + 1, y + 1) for y, row in enumerate(g) for x, c in enumerate(row) if c == '#'}
-        px = [[0] * 8 for _ in range(16)]
-        for x, y in ring(pts):
-            if 0 <= x < 8 and 0 <= y < 8:
-                px[y][x] = 3
-        for x, y in pts:
-            px[y][x] = 2
-        t = 2 * i
-        data[16 * t:16 * t + 32] = px_tile(px[:8]) + px_tile(px[8:])
+    tiles = [t for ch in 'Start' for t in (bytes(16), letter(ch))] + [t for ch in 'Continue' for t in (letter(ch), bytes(16))]
+    data[:] = b''.join(tiles)
+
+
+def waves(rom: bytearray) -> None:
+    """Rewrite the entries' sprite lists: "Start" 8 px up, "Continue" with eight sprites on the same wave."""
+    def lists(table: int, tile: int) -> list[int]:
+        out = [int.from_bytes(rom[WAVE + table + 2 * f:WAVE + table + 2 * f + 2], 'little') for f in range(FRAMES)]
+        for f, at in enumerate(out):
+            old = rom[WAVE + at:WAVE + at + LIST]
+            assert at == table + 2 * FRAMES + LIST * f and old[20] == 0x80, f'title sprite list {at:#x}'
+            assert [tuple(old[4 * i + 1:4 * i + 4]) for i in range(5)] == [(8 * i, tile + 2 * i, 1) for i in range(5)], hex(at)
+        return out
+
+    for at in lists(START_LISTS, 0):
+        for i in range(5):
+            rom[WAVE + at + 4 * i] -= 8
+    old = lists(CONTINUE_LISTS, 0x0a)
+    heights = [[rom[WAVE + at + 4 * i] for i in range(5)] for at in old]
+    word, xs = 'Continue', [0]
+    for ch in word:
+        xs.append(xs[-1] + len(LETTERS[ch][0]) + 3)
+    size_ = 4 * len(word) + 1
+    fit = FRAMES * LIST // size_                # lists that fit where the old ones were; the rest go to the free tail
+    for f, dy in enumerate(heights):
+        at = old[0] + f * size_ if f < fit else SPARE + (f - fit) * size_
+        if f >= fit:
+            assert set(rom[WAVE + at:WAVE + at + size_]) == {0xff}, f'{at:#x} in bank 0x28 is not free'
+        new = b''.join(bytes((dy[round(i * 4 / (len(word) - 1))], xs[i], 0x0a + 2 * i, 1)) for i in range(len(word))) + b'\x80'
+        rom[WAVE + at:WAVE + at + size_] = new
+        rom[WAVE + CONTINUE_LISTS + 2 * f:WAVE + CONTINUE_LISTS + 2 * f + 2] = at.to_bytes(2, 'little')
 
 
 def apply(rom: bytearray, mods: dict, uses: dict) -> None:
@@ -188,3 +233,4 @@ def apply(rom: bytearray, mods: dict, uses: dict) -> None:
         buf = lo if i < 0x80 else hi
         buf[16 * (i & 0x7f):16 * (i & 0x7f) + 16] = t
     sprites(mods.setdefault(OBJ, bytearray(uses[OBJ][0]['data'])))
+    waves(rom)
