@@ -82,19 +82,19 @@ SCREENS = [
 MAKEUP_TILES = (0x4d, 0x71a1)
 MAKEUP_POOL = [*range(0x10, 0x34), 0x38, 0x39, *range(0x3e, 0x4b), *range(0x4e, 0x59), *range(0x60, 0x80)]
 # Rows of tile numbers kept as plain bytes, ff-terminated and drawn by code (banks 7 and 8): (old row, English).
-# A trailing digit tile in the old row is kept after the English.
+# "Pattern 1" to "Pattern 4" share the word's four tiles; the number has a tile of its own, a space away from the word.
 MAKEUP_ROWS = [
     ('10111213d0d0d0', 'Lips'), ('141516171819d0', 'Eyeshadow'), ('1a1b151c1d1e1f', 'Face color'),
     ('25141d1e1fd0d0', 'Hair color'), ('2627282914d0d0', 'Nail polish'), ('2a152b141f2cd0', 'Nail art'),
     ('2d2e2f2cd0d0d0', 'Reset'), ('4748494ad0d0d0', 'Save'), ('201521d0d0', 'Makeup'), ('20152122231f24', 'Patterns'),
     ('22231f244748494a', 'Save pattern'), ('3e1f3f4041424344', 'Change page:'), ('2e45212c462324d0', 'SELECT'),
-] + [(f'22231f24{d:02x}', 'Pattern') for d in range(0x3a, 0x3e)]
-# Pattern list and pattern saving screens: (map block, row, col, old cells, English, digit tile kept after it)
-MAKEUP_MAPS = [((0x4d, at), row, 2, 5, 'Pattern', 0x3a + i) for at in (0x7550, 0x75ea) for i, row in enumerate((2, 4, 6, 8))]
-MAKEUP_MAPS += [((0x4d, at), row, col, n, text, None) for at in (0x7550, 0x75ea) for row, col, n, text in
+] + [(f'22231f24{0x3a + i:02x}', f'Pattern {i + 1}') for i in range(4)]
+# Pattern list and pattern saving screens: (map block, row, col, old cells, English)
+MAKEUP_MAPS = [((0x4d, at), row, 2, 5, f'Pattern {i + 1}') for at in (0x7550, 0x75ea) for i, row in enumerate((2, 4, 6, 8))]
+MAKEUP_MAPS += [((0x4d, at), row, col, n, text) for at in (0x7550, 0x75ea) for row, col, n, text in
                 ((4, 11, 7, 'Nothing'), (6, 12, 5, 'saved.'))]
-MAKEUP_MAPS += [((0x4d, 0x7550), 14, 2, 13, 'Save pattern', None),
-                ((0x4d, 0x75ea), 14, 2, 9, 'Pick a makeup', None), ((0x4d, 0x75ea), 16, 2, 5, 'pattern!', None)]
+MAKEUP_MAPS += [((0x4d, 0x7550), 14, 2, 13, 'Save pattern'),
+                ((0x4d, 0x75ea), 14, 2, 9, 'Pick a makeup'), ((0x4d, 0x75ea), 16, 2, 5, 'pattern!')]
 
 
 def apply_makeup(rom: bytearray, mods: dict, uses: dict) -> None:
@@ -102,6 +102,13 @@ def apply_makeup(rom: bytearray, mods: dict, uses: dict) -> None:
     pool, drawn = list(MAKEUP_POOL), {}
 
     def draw(text: str) -> list[int]:
+        if text.startswith('Pattern '):
+            word, number = draw('Pattern'), 'number ' + text[-1]
+            if number not in drawn:
+                x = 1 + narrow.width('Pattern ') - 8 * len(word)
+                drawn[number] = [pool.pop(0)]
+                tiles[16 * drawn[number][0]:16 * drawn[number][0] + 16] = narrow.strip(1, [(text[-1], x)])
+            return word + drawn[number]
         if text not in drawn:
             n = cells_for(text)
             if len(pool) < n:
@@ -112,7 +119,7 @@ def apply_makeup(rom: bytearray, mods: dict, uses: dict) -> None:
 
     for old, text in MAKEUP_ROWS:
         row = bytes.fromhex(old)
-        new = draw(text) + ([row[-1]] if 0x3a <= row[-1] <= 0x3d else [])
+        new = draw(text)
         if len(new) > len(row):
             raise SystemExit(f'makeup row: {text!r} needs {len(new)} cells, has {len(row)}')
         new = bytes(new) + bytes([0xd0]) * (len(row) - len(new))
@@ -126,9 +133,9 @@ def apply_makeup(rom: bytearray, mods: dict, uses: dict) -> None:
                 i = rom.find(row + b'\xff', i + 1, hi)
         if not found:
             raise SystemExit(f'makeup row {old} not found')
-    for key, row, col, old, text, digit in MAKEUP_MAPS:
+    for key, row, col, old, text in MAKEUP_MAPS:
         tmap = mods.setdefault(key, bytearray(uses[key][0]['data']))
-        new = draw(text) + ([] if digit is None else [digit])
+        new = draw(text)
         for k in range(max(old, len(new))):
             tmap[row * 32 + col + k] = new[k] if k < len(new) else 0xd0
 
