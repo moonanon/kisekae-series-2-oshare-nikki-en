@@ -51,6 +51,7 @@ def encode(text: str) -> bytes:
 
 
 LINE_PX = 119          # 15 tiles of 8 px; a full 120 px line wraps the engine's cell counter (see vwf.py)
+ORPHAN_PX = 40         # a word narrower than this does not stand alone on a row
 
 
 def px(text: str) -> int:

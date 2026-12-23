@@ -17,7 +17,7 @@ sys.path.insert(0, str(ROOT / 'tools' / 'gfx'))
 import english, insert, jp_scan, layout, redraw, vwf  # noqa: E402
 
 ORIG_MD5 = 'd01e66fa8d96d2c6b1fd029856d7c14b'
-UNKNOWN_WINDOWS = 2462   # only ever goes down
+UNKNOWN_WINDOWS = 166    # only ever goes down; these are held to the narrowest dialogue window
 OUT = ROOT / 'build' / 'oshare-en.gbc'
 
 TEST_BOXES = ['Yawn... Is it morning already?', 'I was so busy moving yesterday that I slept in!',

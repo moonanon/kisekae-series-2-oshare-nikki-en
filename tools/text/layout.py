@@ -2,8 +2,10 @@
 
 The limits are the game's own. Every text window is a 9-byte record in bank 1 at 0x5dab: map address, tile address, map
 rows, bytes of tiles, map rows per line, attribute. Text is shown by one routine, `call 0x0f58`, with B = group<<4|table,
-C = string index and E = window number, so most strings' windows can be read from the calls. Strings picked at run time
-come from RANGES (read from the code by hand) and from src/text/windows-seen.json (tools/emu/playall.py).
+C = string index and E = window number, so many strings' windows can be read from the calls. Dialogue is shown by the
+scene scripts (banks 9-15), whose text command names the string and the window: see scenes(). Strings picked at run time
+come from RANGES (read from the code by hand) and from src/text/windows-seen.json (tools/emu/playall.py). A string no
+source places is measured against the narrowest dialogue window, never the widest.
 
     python3 -I tools/text/layout.py            # check src/text/script-en.tsv, list every fault and the unknown windows
 """
@@ -19,14 +21,19 @@ SHOW = b'\xcd\x58\x0f'                       # call 0x0f58
 # Strings whose index is worked out at run time: (B, first index, last index, window). From the code before each call.
 RANGES = [
     (0xe0, 0x0d, 0x10, 18), (0xe0, 0x11, 0x15, 19),              # season, time of day (redraw.py widens both)
-    (0xe0, 0x90, 0x9b, 0), (0xe0, 0x76, 0x7b, 2),
+    (0xe0, 0x2e, 0x51, 0), (0xe0, 0x90, 0x9b, 0), (0xe0, 0x76, 0x7b, 2),
     (0xe4, 0x23, 0x26, 2), (0xe4, 0x24, 0x26, 0),
     (0xa0, 0x18, 0x3d, 30), (0xa0, 0x18, 0x3d, 32), (0xa0, 0x3f, 0x4f, 36), (0xa0, 0x9e, 0x9e, 36), (0xa0, 0x83, 0x8f, 36),
     (0x00, 0x00, 0x2f, 21), (0x00, 0x70, 0xff, 21), (0x00, 0x30, 0x6f, 29),   # accessories, makeup | outfits
+    (0x70, 0x21, 0x34, 0), (0xa1, 0x00, 0x08, 0), (0xa0, 0x90, 0x91, 0),      # go into a shop, today's date, holidays start
+    (0xa0, 0x73, 0x7b, 31), (0xe1, 0, 255, 33), (0xe7, 0, 255, 0),            # friends' profiles, item received, pattern ideas
     (0xa2, 0, 255, 22), (0xa2, 0, 255, 37), (0xa3, 0, 255, 28),
     (0xe5, 0, 255, 5), (0xe6, 0, 255, 2),                          # shop lists (windows 5-8), Fashion News
     *[(0xf0 + i, 0, 255, 26) for i in range(11)], (0xfb, 0, 255, 27),  # mail received, mail to send
 ]
+SCENES = (0x24000, 0x40000)                  # banks 9-15: scene scripts, one byte per command and its arguments
+TEXT = 2                                     # command `02 B C mode`: show string B:C (handler 03:559c, drawn at 03:4133)
+NARROW = 14                                  # cells of window 3, the narrowest dialogue window
 SPLIT = {(12, 1): 7}                         # window 20 (empty clothes pattern): cells 7-11 are on the next map row
 WIDER = {18: 6, 19: 8}                       # cells after tools/gfx/redraw.py moves these two windows
 
@@ -67,6 +74,17 @@ def calls(rom: bytes):
             yield b, c, window
 
 
+def scenes(rom: bytes):
+    """Every string the scene scripts may show: (B, C, window). Mode 2 is window 3 (14 cells); 0, 1 and 3 are window 0 (15).
+
+    Reads the command's bytes wherever they stand instead of walking the scripts: a script holds jump tables the walk
+    loses step in, and a chance match only makes a line be measured in one window more.
+    """
+    for at in range(*SCENES):
+        if rom[at] == TEXT and rom[at + 3] < 4:
+            yield rom[at + 1], rom[at + 2], 3 if rom[at + 3] == 2 else 0
+
+
 def places(rom: bytes, dump: dict) -> dict[str, set[tuple[int, int]]]:
     """-> {string key: {(cells, rows)}} for every string whose window is known."""
     boxes, out = windows(rom), collections.defaultdict(set)
@@ -83,6 +101,8 @@ def places(rom: bytes, dump: dict) -> dict[str, set[tuple[int, int]]]:
     for b, first, last, window in RANGES:
         for c in range(first, last + 1):
             add(b, c, window)
+    for b, c, window in scenes(rom):
+        add(b, c, window)
     if SEEN.exists():
         for key, seen in json.loads(SEEN.read_text()).items():
             out[key] |= {tuple(x) for x in seen}
@@ -126,6 +146,20 @@ def simulate(raw: bytes, widths: list[int], name_px: int, cells: int, rows: int)
     if not ended:
         faults.append('no end code: the game would read on into whatever follows')
     return list(dict.fromkeys(faults))
+
+
+def orphan_fault(text: str, cells: int) -> list[str]:
+    """A box of dialogue whose last row is one short word (or a lone letter): the row above should have shared its words."""
+    import english
+    import insert
+    if cells < NARROW or '{@' in text:        # item cards are too narrow for the rule; choices sit where the hand points
+        return []
+    faults = []
+    for box in re.sub(r'(\{F[DEF]\})+$', '', text).split('{FD}{FE}'):
+        rows = [r.strip() for r in box.split('{F5}{FE}')]
+        if any(' ' in r for r in rows) and re.fullmatch(r"[A-Za-z.,!?'-]+", rows[-1]) and insert.word_px(rows[-1]) < english.ORPHAN_PX:
+            faults.append(f'"{rows[-1]}" alone on the last row')
+    return faults
 
 
 def split_fault(raw: bytes, widths: list[int], cell: int | None) -> list[str]:
@@ -176,10 +210,10 @@ def check(rom: bytes, dump: dict, script: dict[str, str]) -> tuple[dict[str, str
         spots = known.get(key)
         if not spots:
             unknown.append(key)
-            # still catch a missing end code, a line wider than the dialogue box and a box longer than three lines
-            spots = {(15, max(3, tallest(dump['strings'][key]['text'])))}
+            # still catch a missing end code, a line wider than any dialogue box may hold and a box of too many lines
+            spots = {(NARROW, max(3, tallest(dump['strings'][key]['text'])))}
         for cells, rows in sorted(spots):
-            faults = simulate(raw, widths, insert.NAME_PX, cells, rows) + split_fault(raw, widths, SPLIT.get((cells, rows)))
+            faults = simulate(raw, widths, insert.NAME_PX, cells, rows) + split_fault(raw, widths, SPLIT.get((cells, rows))) + orphan_fault(text, cells)
             if faults:
                 problems[key] = f'{cells} cells x {rows} lines: ' + '; '.join(faults)
                 break
