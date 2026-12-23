@@ -44,40 +44,40 @@
 49:42e0	Bob
 49:42e4	Layers
 49:42ea	Bun
-49:42f0	The station doesn't|look open yet.
-49:4309	The convenience|store isn't open|yet.
-49:4325	The park doesn't|look open yet.
-49:4340	The family|restaurant isn't|open yet.
-49:435c	The cosmetics shop|isn't open yet.
-49:437b	The boutique isn't|open yet.
-49:4397	The salon doesn't|look open yet.
-49:43b3	The cafe doesn't|look open yet.
-49:43cf	The shoe store|doesn't look open|yet.
-49:43e9	School doesn't look|open yet.
-49:4404	The cake shop|doesn't look open|yet.
-49:441f	Home doesn't look|open yet.
-49:4438	The Chinese|restaurant doesn't|look open yet.
-49:4459	The import shop|doesn't look open|yet.
-49:4478	The fashion building|doesn't look open|yet.
-49:4497	The accessory shop|doesn't look open|yet.
-49:44b8	The fancy shop|doesn't look open|yet.
-49:44dc	The station is|already closed.
-49:44f1	The convenience|store is already|closed.
-49:4508	The park is already|closed.
-49:451f	The family|restaurant is|already closed.
-49:4537	The cosmetics shop|is already closed.
-49:4552	The boutique is|already closed.
-49:456a	The salon is|already closed.
-49:4582	The cafe is already|closed.
-49:459a	The shoe store is|already closed.
-49:45b0	School is already|closed.
-49:45c7	The cake shop is|already closed.
-49:45de	Home is already|closed.
-49:45f3	The Chinese|restaurant is|already closed.
-49:4610	The import shop is|already closed.
-49:462b	The fashion building|is already closed.
-49:4646	The accessory shop|is already closed.
-49:4663	The fancy shop is|already closed.
+49:42f0	The station doesn't look open yet.
+49:4309	The convenience store isn't open yet.
+49:4325	The park doesn't look open yet.
+49:4340	The family restaurant isn't open yet.
+49:435c	The cosmetics shop isn't open yet.
+49:437b	The boutique isn't open yet.
+49:4397	The salon doesn't look open yet.
+49:43b3	The cafe doesn't look open yet.
+49:43cf	The shoe store doesn't look open yet.
+49:43e9	School doesn't look open yet.
+49:4404	The cake shop doesn't look open yet.
+49:441f	Home doesn't look open yet.
+49:4438	The Chinese restaurant doesn't look open yet.
+49:4459	The import shop doesn't look open yet.
+49:4478	The fashion building doesn't look open yet.
+49:4497	The accessory shop doesn't look open yet.
+49:44b8	The fancy shop doesn't look open yet.
+49:44dc	The station is already closed.
+49:44f1	The convenience store is already closed.
+49:4508	The park is already closed.
+49:451f	The family restaurant is already closed.
+49:4537	The cosmetics shop is already closed.
+49:4552	The boutique is already closed.
+49:456a	The salon is already closed.
+49:4582	The cafe is already closed.
+49:459a	The shoe store is already closed.
+49:45b0	School is already closed.
+49:45c7	The cake shop is already closed.
+49:45de	Home is already closed.
+49:45f3	The Chinese restaurant is already closed.
+49:4610	The import shop is already closed.
+49:462b	The fashion building is already closed.
+49:4646	The accessory shop is already closed.
+49:4663	The fancy shop is already closed.
 49:4683	Casual
 49:468a	Basic
 49:4691	Boyish
@@ -107,16 +107,16 @@
 49:47a3	{@8}Choose an item.
 49:47b1	Say OK?||{@24}Yes{@72}No
 49:47c9	Then I'll send|an OK mail.
-49:47e0	What's the|scoop?
-49:47ef	Boutique|breaking news!
+49:47e0	What's the scoop?
+49:47ef	Boutique breaking news!
 49:4805	Shoe store|breaking news!
 49:481a	Cosmetics|breaking news!
 49:4833	Fashion gossip!
-49:4841	Part-time job|listings!
+49:4841	Part-time job listings!
 49:4857	Apply?||{@24}Yes{@72}No
 49:4873	Applied!
 49:4881	Which melody?|A: Choose|B: Finish
-49:48ad	This pattern looks|useful.
+49:48ad	This pattern looks useful.
 49:48bd	Ciao A
 49:48c5	Ciao B
 49:48cd	Ciao C
@@ -314,7 +314,7 @@
 49:512c	{@8}Yumemigaoka
 49:5135	{@8}Minatomachi
 49:513d	{@8}Tokaimachi
-49:5145	Oh, good timing!|The train just|arrived!
+49:5145	Oh, good timing! The train just arrived!
 49:5161	Use it?|{@32}Yes{@80}No
 49:5179	This is Yumemigaoka.
 49:5189	This is Minatomachi.
@@ -1507,7 +1507,7 @@
 18:4a65	Everybody, we have a new member!||Tonight we party big!||Yeah!!||
 18:4a97	W-what?!||
 18:4aa1	Come on, let's go... um...
-18:4ab1	Oh, I'm {NAME} Miyashita.||
+18:4ab1	Oh, I'm {NAME} Miyashita.||
 18:4ac5	I'm Miyuki Shiraishi.||Okay, let's go, {NAME}-chan.||
 18:4aec	...Oh, fine.||
 18:4dba	Today is graduation day.||
@@ -1534,7 +1534,7 @@
 24:72ff	Everybody, we have a new member!||Tonight we party big!||Yeah!!||
 24:7331	W-what?!||
 24:733b	Come on, let's go... um...||
-24:734b	Oh, I'm {NAME} Miyashita.||
+24:734b	Oh, I'm {NAME} Miyashita.||
 24:735f	I'm Miyuki Shiraishi.||Okay, let's go, {NAME}-chan.||
 24:7386	...Oh, fine.||
 26:4cd1	...What on earth are they doing?||
@@ -2784,7 +2784,7 @@
 26:4858	They're the people looking for me.||You'd better not stay here any longer.||
 26:4887	...I-I see<D5>||
 26:4897	Oh, I forgot to mention:||I'm Ginji Hoshioka. Just call me Ginji.||
-26:48c3	Oh, I'm {NAME} Miyashita.||
+26:48c3	Oh, I'm {NAME} Miyashita.||
 26:48d8	By the way, what brought you here?||Are you joining the drama club?||
 26:4911	Yes. I want to join the drama club...||
 26:492f	I see. Understood.||Then I'll take care of the membership paperwork for you.||You'd better head home now.||
@@ -3041,16 +3041,16 @@
 54:6e45	I'm going to go get some fresh air.||
 54:6e63	...Sigh.||I ran right out of the classroom, but...||...What do I do?||Actually, there is someone I like...||A confession on graduation day...||Life isn't that romantic, is it?||...Sigh.||
 54:6ee9	...Before I knew it, the year had flown by...||I bought clothes and tried makeup.||...But I was so caught up in being fashionable.||Maybe I forgot something important.||...||...Well, time to head home.||...Sigh.||Fashion Diary, Normal Ending. The End.
-54:6fb2	...Before I knew it, the year had flown by...||I bought clothes and tried makeup.||What I enjoyed most were all my memories with Yuta.||The fun times, the hard times, the happy times, the sad times...||Every single one is a treasured memory.||I never want to forget how happy I feel right now.||So I'll keep it in this precious diary.||And from now on...||the two of us will fill this diary with lots of memories.||Thank you for reading to the end!||Fashion Diary, Happy Ending. The End.
-54:7100	...Before I knew it, the year had flown by...||I bought clothes and tried makeup.||What I enjoyed most were all my memories with Ken.||The fun times, the hard times, the happy times, the sad times...||Every single one is a treasured memory.||I never want to forget how happy I feel right now.||So I'll keep it in this precious diary.||And from now on...||the two of us will fill this diary with lots of memories.||Thank you for reading to the end!||Fashion Diary, Happy Ending. The End.
-54:724d	...Before I knew it, the year had flown by...||I bought clothes and tried makeup.||What I enjoyed most were all my memories with Shunsuke-kun.||The fun times, the hard times, the happy times, the sad times...||Every single one is a treasured memory.||I never want to forget how happy I feel right now.||So I'll keep it in this precious diary.||And from now on...||the two of us will fill this diary with lots of memories.||Thank you for reading to the end!||Fashion Diary, Happy Ending. The End.
-54:739f	...Before I knew it, the year had flown by...||I bought clothes and tried makeup.||What I enjoyed most were all my memories with Mitsuhiko-san.||The fun times, the hard times, the happy times, the sad times...||Every single one is a treasured memory.||I never want to forget how happy I feel right now.||So I'll keep it in this precious diary.||And from now on...||the two of us will fill this diary with lots of memories.||Thank you for reading to the end!||Fashion Diary, Happy Ending. The End.
-54:74f0	...Before I knew it, the year had flown by...||I bought clothes and tried makeup.||What I enjoyed most were all my memories with Ginji.||The fun times, the hard times, the happy times, the sad times...||Every single one is a treasured memory.||I never want to forget how happy I feel right now.||So I'll keep it in this precious diary.||And from now on...||the two of us will fill this diary with lots of memories.||Thank you for reading to the end!||Fashion Diary, Happy Ending. The End.
-54:763e	...Before I knew it, the year had flown by...||I bought clothes and tried makeup.||What I enjoyed most were my memories with Takashi-kun.||We started out as just email friends.||He even ran away from the hospital to meet me.||And he showed up at school on graduation day.||Every single one is a treasured memory.||I never want to forget how happy I feel right now.||So I'll keep it in this precious diary.||And from now on...||the two of us will fill this diary with lots of memories.||Thank you for reading to the end!||Fashion Diary, Happy Ending. The End.
-54:77b7	...Before I knew it, the year had flown by...||I bought clothes and tried makeup.||What I enjoyed most were my memories with Kaoru-san.||Without Kaoru-san, I never would have known the joy of books.||I'd never have thought about literature, either.||Kaoru-san apparently writes novels while attending university.||So I tried copying Kaoru-san a little.||I wrote this story, "Fashion Diary"...||How was it as a novel?||But I think you all know.||Thank you for reading to the end!||Fashion Diary, Happy Ending. The End.
-54:7921	...Before I knew it, the year had flown by...||I bought clothes and tried makeup.||What I enjoyed most were all my memories with Miyuki-chan.||Miyuki-chan's endless energy dragged me everywhere.||What a hectic year it was!||Every single one is a treasured memory.||I think we'll be friends for a long time.||So these diary pages will fill up in no time...<D5>||Kyaa, {NAME}-chan, what's that?! Let Miyuki write too!||Oh, Miyuki-chan?!||Thanks for reading to the end! (<E4>O<E4>)/ See ya! ♥||Fashion Diary, Happy Ending. The End.
-54:7a94	...Before I knew it, the year had flown by...||I bought clothes and tried makeup.||What I enjoyed most were all my memories with Shuri-san.||Shuri-san helped me so much as a designer.||I feel one step closer to being a real pro.||I never want to forget how happy I feel right now.||So I'll keep it in this precious diary.||And from now on...||the two of us will fill this diary with lots of memories.||Thank you for reading to the end!||Fashion Diary, Happy Ending. The End.
-54:7bdc	...Before I knew it, the year had flown by...||I bought clothes and tried makeup.||What I enjoyed most were all my memories with Reika-san.||Honestly, I never expected Reika-san and I would get this close.||Not when we first met, anyway.||Reika-san is going abroad after this,||apparently, to help with her father's work.||So this diary is a precious memory of us.||I'll keep it forever.||Thank you for reading to the end!||Fashion Diary, Happy Ending. The End.||
+54:6fb2	...Before I knew it, the year had flown by...||I bought clothes and tried makeup.||What I enjoyed most were all my memories with Yuta.||The fun times, the hard times, the happy times, the sad times...||Every single one is a treasured memory.||I never want to forget how happy I feel right now.||So I'll keep it in this precious diary.||And from now on...||the two of us will fill this diary with lots of memories.||Thank you for reading to the end!||Fashion Diary, Happy Ending. The End.
+54:7100	...Before I knew it, the year had flown by...||I bought clothes and tried makeup.||What I enjoyed most were all my memories with Ken.||The fun times, the hard times, the happy times, the sad times...||Every single one is a treasured memory.||I never want to forget how happy I feel right now.||So I'll keep it in this precious diary.||And from now on...||the two of us will fill this diary with lots of memories.||Thank you for reading to the end!||Fashion Diary, Happy Ending. The End.
+54:724d	...Before I knew it, the year had flown by...||I bought clothes and tried makeup.||What I enjoyed most were all my memories with Shunsuke-kun.||The fun times, the hard times, the happy times, the sad times...||Every single one is a treasured memory.||I never want to forget how happy I feel right now.||So I'll keep it in this precious diary.||And from now on...||the two of us will fill this diary with lots of memories.||Thank you for reading to the end!||Fashion Diary, Happy Ending. The End.
+54:739f	...Before I knew it, the year had flown by...||I bought clothes and tried makeup.||What I enjoyed most were all my memories with Mitsuhiko-san.||The fun times, the hard times, the happy times, the sad times...||Every single one is a treasured memory.||I never want to forget how happy I feel right now.||So I'll keep it in this precious diary.||And from now on...||the two of us will fill this diary with lots of memories.||Thank you for reading to the end!||Fashion Diary, Happy Ending. The End.
+54:74f0	...Before I knew it, the year had flown by...||I bought clothes and tried makeup.||What I enjoyed most were all my memories with Ginji.||The fun times, the hard times, the happy times, the sad times...||Every single one is a treasured memory.||I never want to forget how happy I feel right now.||So I'll keep it in this precious diary.||And from now on...||the two of us will fill this diary with lots of memories.||Thank you for reading to the end!||Fashion Diary, Happy Ending. The End.
+54:763e	...Before I knew it, the year had flown by...||I bought clothes and tried makeup.||What I enjoyed most were my memories with Takashi-kun.||We started out as just email friends.||He even ran away from the hospital to meet me.||And he showed up at school on graduation day.||Every single one is a treasured memory.||I never want to forget how happy I feel right now.||So I'll keep it in this precious diary.||And from now on...||the two of us will fill this diary with lots of memories.||Thank you for reading to the end!||Fashion Diary, Happy Ending. The End.
+54:77b7	...Before I knew it, the year had flown by...||I bought clothes and tried makeup.||What I enjoyed most were my memories with Kaoru-san.||Without Kaoru-san, I never would have known the joy of books.||I'd never have thought about literature, either.||Kaoru-san apparently writes novels while attending university.||So I tried copying Kaoru-san a little.||I wrote this story, "Fashion Diary"...||How was it as a novel?||But I think you all know.||Thank you for reading to the end!||Fashion Diary, Happy Ending. The End.
+54:7921	...Before I knew it, the year had flown by...||I bought clothes and tried makeup.||What I enjoyed most were all my memories with Miyuki-chan.||Miyuki-chan's endless energy dragged me everywhere.||What a hectic year it was!||Every single one is a treasured memory.||I think we'll be friends for a long time.||So these diary pages will fill up in no time...<D5>||Kyaa, {NAME}-chan, what's that?! Let Miyuki write too!||Oh, Miyuki-chan?!||Thanks for reading to the end! (<E4>O<E4>)/ See ya! ♥||Fashion Diary, Happy Ending. The End.
+54:7a94	...Before I knew it, the year had flown by...||I bought clothes and tried makeup.||What I enjoyed most were all my memories with Shuri-san.||Shuri-san helped me so much as a designer.||I feel one step closer to being a real pro.||I never want to forget how happy I feel right now.||So I'll keep it in this precious diary.||And from now on...||the two of us will fill this diary with lots of memories.||Thank you for reading to the end!||Fashion Diary, Happy Ending. The End.
+54:7bdc	...Before I knew it, the year had flown by...||I bought clothes and tried makeup.||What I enjoyed most were all my memories with Reika-san.||Honestly, I never expected Reika-san and I would get this close.||Not when we first met, anyway.||Reika-san is going abroad after this,||apparently, to help with her father's work.||So this diary is a precious memory of us.||I'll keep it forever.||Thank you for reading to the end!||Fashion Diary, Happy Ending. The End.||
 54:7d15	And then... several years later...||
 54:7d2e	I debuted with a splash as a first-rate designer.||Today, the fashion show I always dreamed of||is taking place.||
 54:7d7f	Thank you all for coming today!||I hope you'll keep supporting me.||The End
