@@ -69,12 +69,13 @@ def line_widths(text: str) -> list[int]:
     return res + [cur]
 
 
+NBSP = '\u00a0'
 NAME_PX = 40   # a typed name is counted as 40 px, as in Mari-chan
 
 
 def word_px(word: str) -> int:
     w = english.widths()
-    total, i = 0, 0
+    word, total, i = word.replace(NBSP, ' '), 0, 0
     while i < len(word):
         if word.startswith('{NAME}', i):
             total += NAME_PX; i += 6
@@ -101,11 +102,12 @@ def break_lines(words: list[str], limit: int = english.LINE_PX, rows: int = 3) -
             wd = width(a, b)
             if wd > limit:
                 break
-            if b == n:
-                pen = 400 if (b - a == 1 and a > 0 and wd < 40) else 0
-                pen += 0
-            else:
-                pen = (limit - wd) ** 2 // 10
+            pen = 0 if b == n else (limit - wd) ** 2 // 10
+            if b - a == 1 and n > 1 and wd < english.ORPHAN_PX:
+                if wd < limit // 3:
+                    pen += 5000          # any other split is better than a short word alone on a row
+                elif b == n:
+                    pen += 400           # in a narrow window such a word is half the row: only discouraged
             if b not in best:
                 continue
             cost = pen + 60 + best[b][0]
@@ -119,11 +121,13 @@ def break_lines(words: list[str], limit: int = english.LINE_PX, rows: int = 3) -
 
 
 def layout(text: str, limit: int = english.LINE_PX, rows: int = 3) -> str:
-    """Plain English with `||` between boxes -> dump notation: wrapped rows, `{F5}{FE}` and `{FD}{FE}`."""
+    """Plain English with `||` between boxes -> dump notation: wrapped rows, `{F5}{FE}` and `{FD}{FE}`.
+
+    A no-break space (U+00A0) keeps two words on one row."""
     boxes = []
     for box in text.split('||'):
-        boxes.append('{F5}{FE}'.join(break_lines(box.split(), limit, rows)))
-    return '{FD}{FE}'.join(boxes)
+        boxes.append('{F5}{FE}'.join(break_lines(re.findall(r'[^ \t]+', box), limit, rows)))
+    return '{FD}{FE}'.join(boxes).replace(NBSP, ' ')
 
 
 # Mail ends with the sender's name on a fourth row, padded to the right with ideographic spaces.
@@ -156,7 +160,7 @@ def load_script(dump=None) -> dict[str, str]:
         key, text = ln.split('\t', 1)
         tail = re.search(r'(\{[0-9A-F]{2}\})*$', dump['strings'][key]['text']).group()
         tail = re.sub(r'^(\{F[AB]\})+', '', tail)   # a name code ending the Japanese is text, not a closing code: the English prints its own
-        cells, rows = min((c for c, _ in spots.get(key, ())), default=15), min((r for _, r in spots.get(key, ())), default=3)
+        cells, rows = min((c for c, _ in spots.get(key, ())), default=windows.NARROW), min((r for _, r in spots.get(key, ())), default=3)
         limit = min(8 * cells - 1, english.LINE_PX)
         text = text.rstrip('|')   # the Japanese closing codes already end the last box
         sig = SIGNATURE.search(dump['strings'][key]['text']) if key.startswith('48:') else None
