@@ -9,8 +9,8 @@ This repository holds the translation's source: the build tools, the patch code 
 The text is a **Persona-style localization** with honorifics: the setting remains Japan, names are kept in western order
 (Yuta Akashi, Reika Kisaragi), and -san, -kun, -chan, -senpai and the like stay. It is a localization, not a word-for-word
 translation: natural English, each character's own voice (Reika's "Ohohoho!", Miyuki talking about herself in the third
-person, Ginji's stagey flourishes), keeping the meaning, jokes and tone of the Japanese. Puns and sayings are adapted, never
-just romanized.
+person, Ginji's stagey flourishes), keeping the meaning, jokes and tone of the Japanese. Puns and sayings are adapted
+so they work in English.
 
 **Status: v1.2.** The whole script is translated and inserted, with a variable-width font in dialogue. The
 menus, name entry, schedule, status, shops, closet, phone, location menu, item names and the title logo are in English.
@@ -55,8 +55,7 @@ date, the time of day, your money, how many clothes and patterns you own and you
 each day. Your bedroom is where the day starts; the door leads out to town.
 
 **Out and about.** The location menu lists places to go (the school library, the sports ground, the tennis court and more), and the
-people you meet depend on where you go, the day and the time of day. Meeting people, again and again, is how friendships and
-the storyline grow *(guess)*.
+people you meet depend on where you go, the day and the time of day.
 
 **Clothes and looks.** Shops sell clothes, shoes, hats, accessories and makeup, and you can put your own patterns on
 clothes. The closet changes your outfit,
