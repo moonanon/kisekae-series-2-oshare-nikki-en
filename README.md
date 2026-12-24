@@ -3,8 +3,8 @@
 This is an English translation of *Kisekae Series 2: Oshare Nikki* (roughly "Dress-Up Series 2: Fashion Diary").
 
 This repository holds the translation's source: the build tools, the patch code and the English script
-(`src/text/script-en.tsv`). It does not contain the game, and no patch file is released: you build the English ROM from
-**your own copy**.
+(`src/text/script-en.tsv`). It does not contain the game. BPS patches are available in
+[releases](https://github.com/moonanon/kisekae-series-2-oshare-nikki-en/releases).
 
 The text is a **Persona-style localization** with honorifics: the setting remains Japan, names are kept in western order
 (Yuta Akashi, Reika Kisaragi), and -san, -kun, -chan, -senpai and the like stay. It is a localization, not a word-for-word
@@ -12,7 +12,7 @@ translation: natural English, each character's own voice (Reika's "Ohohoho!", Mi
 person, Ginji's stagey flourishes), keeping the meaning, jokes and tone of the Japanese. Puns and sayings are adapted, never
 just romanized.
 
-**Status: v1.1.** The whole script is translated and inserted, with a variable-width font in dialogue. The
+**Status: v1.2.** The whole script is translated and inserted, with a variable-width font in dialogue. The
 menus, name entry, schedule, status, shops, closet, phone, location menu, item names and the title logo are in English.
 
 # About the Game
@@ -96,6 +96,17 @@ A longer, spoiler-heavy guide with every shop's prices, the friends and the endi
 > **Miyuki:** Yeah... Well, Miyuki was told she's a little childish. So Miyuki wants to look more grown-up.
 
 > **Ginji:** I'm looking into a certain mystery right now. Sorry, another time.
+
+## Applying the patch
+
+You'll need your own dump of the game (a `.gbc` of 2,097,152 bytes, md5 `d01e66fa8d96d2c6b1fd029856d7c14b`) and a BPS patcher like [Flips](https://github.com/Alcaro/Flips). Grab the
+`.bps` file from the [latest release](https://github.com/moonanon/kisekae-series-2-oshare-nikki-en/releases/latest), open it in Flips, pick your
+dump, and it'll save a patched copy that's ready to play. If Flips says the patch isn't intended for your file, you've got a
+different version of the game or a bad dump.
+
+There are two patches and you just need the one: `oshare-nikki-en` is the regular translation, and `oshare-nikki-en-hair`
+is the same thing, except her hair stays one color instead of changing from picture to picture (see
+[Hair consistency](#hair-consistency)).
 
 ## Requirements
 
