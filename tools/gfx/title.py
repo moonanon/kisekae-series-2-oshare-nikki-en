@@ -2,7 +2,7 @@
 
 The logo is plain BG tiles: ids 00-7f from 5d:42f7 (0x9000) and 80-ff from 5e:72ae (0x8800). Two maps place them: the
 logo's intro (map 5e:7aa1, attributes 5e:7b34) and the title screen proper (map 5f:478a, attributes 5e:7cc1, loaded through
-bank 0 0x0b7e, which the static scan misses); all are 32 wide at 0x9800 and loaded once, by bank 0x28. Map rows 1-5, columns
+bank 0 0x0b7e); all are 32 wide at 0x9800 and loaded once, by bank 0x28. Map rows 1-5, columns
 0-18 held きせかえシリーズ② and おしゃれ日記 in CGB palettes 4 (white, orange, red-orange, red) and 5 (white, orange, pink,
 red); row 0 and column 19 are the pink cloud corner and stay. The English logo is drawn there with Fredoka
 (src/font/Fredoka.ttf, OFL) and cut into the tile ids only the old logo used; white cells take each map's own blank cell.

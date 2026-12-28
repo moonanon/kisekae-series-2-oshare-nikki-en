@@ -145,16 +145,13 @@ def widen_names(rom: bytearray, block) -> None:
         rom[at + 3:at + 6] = bytes([1, *(16 * NAME_CELLS * len(NAME_WINDOWS)).to_bytes(2, 'little')])
     for key in NAME_MAPS:
         tmap, rows = block(key), 0
+        before = bytes(tmap)        # a new row can equal another name's old one, so rows are looked up in the map as it was
         for i in range(len(NAME_WINDOWS)):
-            old = bytes([*range(9 * i, 9 * i + 9), 0xd0])
-            at = tmap.find(old)
+            at = before.find(bytes([*range(9 * i, 9 * i + 9), 0xd0]))
             if at >= 0:
-                tmap[at:at + 10] = bytes(b | 0x80 for b in range(NAME_CELLS * i, NAME_CELLS * i + 10))   # marked, so no later row finds them
+                tmap[at:at + NAME_CELLS] = bytes(range(NAME_CELLS * i, NAME_CELLS * (i + 1)))
                 rows += 1
         assert rows >= 3, f'name list {key}'
-        for i, b in enumerate(tmap):
-            if 0x80 <= b < 0xd0:
-                tmap[i] = b & 0x7f
 
 
 def apply(rom: bytearray, mods: dict, uses: dict) -> None:

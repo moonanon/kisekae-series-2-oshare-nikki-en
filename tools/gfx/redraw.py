@@ -11,6 +11,7 @@ is rewritten to point at them. `free` lists the tiles an allocation may use: til
 time (season, time of day, numbers) look blank in the block, so only ranges checked on screen go here. Map codes are signed tile numbers: block tile i at 0x9000 is code i, at 0x8800 code 0x80 + i.
 Streams go to banks GFX_BANKS at 0x4001 (byte 0x4000 of a bank is its own number).
 """
+import re
 import sys
 from pathlib import Path
 
@@ -321,8 +322,23 @@ def apply_town(rom: bytes, mods: dict, uses: dict) -> None:
             mods[after] = data[split:]
 
 
+def missed_loads(original: bytes, rom: bytes, mods: dict) -> list[str]:
+    """Places that still load the Japanese copy of a redrawn block: `ld de,source` with `ld c,bank` right after it."""
+    out = []
+    for key in mods:
+        if not all(isinstance(k, int) for k in key):
+            continue
+        bank, src = key
+        for m in re.finditer(re.escape(bytes([0x11]) + src.to_bytes(2, 'little') + bytes([0x0e, bank])), original):
+            at = m.start()
+            if rom[at:at + 5] == original[at:at + 5]:
+                out.append(f'{bank:02x}:{src:04x} at {at // 0x4000:02x}:{at % 0x4000 + (0x4000 if at >= 0x4000 else 0):04x}')
+    return out
+
+
 def apply(rom: bytearray, qol=(), mark: bool = False) -> dict:
-    blocks, _, _ = static_scan.blocks(bytes(rom))
+    original = bytes(rom)
+    blocks, _, _ = static_scan.blocks(original)
     uses = {}
     for b in blocks:
         uses.setdefault((b['bank'], b['src']), []).append(b)
@@ -347,6 +363,8 @@ def apply(rom: bytearray, qol=(), mark: bool = False) -> dict:
     title.apply(rom, mods, uses)
     import notice
     notice.apply(mods, uses)
+    import demo
+    demo.apply(rom, mods, uses)
     import friends
     friends.apply(rom, mods, uses)
     import lists
@@ -380,4 +398,6 @@ def apply(rom: bytearray, qol=(), mark: bool = False) -> dict:
             rom[u['de_at']:u['de_at'] + 2] = cpu.to_bytes(2, 'little')
             rom[u['c_at']] = bank
         used += len(stream)
+    if missed := missed_loads(original, rom, mods):
+        raise SystemExit('redrawn blocks still loaded in Japanese somewhere: ' + ', '.join(missed))
     return {'blocks': len(mods), 'leftovers': leftovers, **extra}

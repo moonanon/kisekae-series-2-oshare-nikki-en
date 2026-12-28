@@ -1,6 +1,7 @@
-"""Find every LZ block the code names directly: each `CALL 0x0ac9` (bytes cd c9 0a) with fixed parameters.
+"""Find every LZ block the code names directly: each call of the two unpackers, 0x0ac9 (screen off) and 0x0b7e (waits for
+the screen between bytes), with fixed parameters.
 
-The routine takes C = ROM bank, DE = source in that bank, HL = destination. A site is "fixed" when the loads sit
+Both take C = ROM bank, DE = source in that bank, HL = destination. A site is "fixed" when the loads sit
 within the 16 bytes before the call: `21 lo hi` (HL), `11 lo hi` (DE), `0e bb` (C). The rest (registers from tables or
 RAM) are returned as dynamic sites.
 """
@@ -8,7 +9,7 @@ import re
 
 from lz import decompress
 
-CALL = b'\xcd\xc9\x0a'
+CALLS = re.compile(b'\xcd(?:\xc9\x0a|\x7e\x0b)')
 
 
 def file_off(bank, addr):
@@ -18,7 +19,7 @@ def file_off(bank, addr):
 def sites(rom):
     """-> (fixed, dynamic): fixed = [(site_offset, bank, src, dest, de_imm_offset, c_imm_offset)], dynamic = [site_offset]."""
     fixed, dynamic = [], []
-    for m in re.finditer(re.escape(CALL), rom):
+    for m in CALLS.finditer(rom):
         s = m.start()
         w = rom[s - 14:s]
         hl = [(i, w[i + 1] | w[i + 2] << 8) for i in range(len(w) - 2) if w[i] == 0x21]
