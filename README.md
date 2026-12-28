@@ -12,7 +12,7 @@ translation: natural English, each character's own voice (Reika's "Ohohoho!", Mi
 person, Ginji's stagey flourishes), keeping the meaning, jokes and tone of the Japanese. Puns and sayings are adapted
 so they work in English.
 
-**Status: v1.2.** The whole script is translated and inserted, with a variable-width font in dialogue. The
+**Status: v1.2.1.** The whole script is translated and inserted, with a variable-width font in dialogue. The
 menus, name entry, schedule, status, shops, closet, phone, location menu, item names and the title logo are in English.
 
 # About the Game
