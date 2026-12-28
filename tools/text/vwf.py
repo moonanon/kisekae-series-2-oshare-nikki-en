@@ -3,7 +3,7 @@
 The engine (`0x12a0`) copies one 16-byte font tile per glyph into a WRAM queue (`c420+`) for a VRAM tile at `c544/5`,
 then moves `c544/5` on by one tile and counts cells in `c549` (line width `c54a`). The patch jumps from `0x12ee` (HL = the
 glyph's font data, bank 64 mapped, the string pointer on the stack) to a routine that ORs the glyph straight into VRAM at
-a pixel offset, over the current tile and the next, then advances by the glyph's width. It does the work of `0x12ee-0x1344`
+a pixel offset, over the current tile and the next (a tile's first glyph overwrites what an earlier text left there), then advances by the glyph's width. It does the work of `0x12ee-0x1344`
 itself (no queue record) and returns through `0x1345`.
 
 Invariant: `c544/5` is the first tile this line has not touched, `c549` its cell index. When the last glyph left a
@@ -28,6 +28,7 @@ ORIG_HOOK = bytes((0x11, 0x20, 0xc4))   # ld de,$c420
 # shift itself, or the next line's first glyph is drawn over the end of this one.
 NEWLINE, NEWLINE_CODE = 0x1556, 0x2a00
 ORIG_NEWLINE = bytes((0xaf, 0xea, 0x49, 0xc5))   # xor a; ld ($c549),a
+OPEN, OPENED, OPEN_CODE = 0x0f78, 0x0fb9, 0x2a10   # `jp 0fb9` after the window record is found
 
 
 def _asm(org: int) -> bytes:
@@ -70,21 +71,27 @@ def _asm(org: int) -> bytes:
     emit(0x7b, 0xd6, 0x10, 0x5f, 0x7a, 0xde, 0x00, 0x57)   # continuing: de -= 0x10 (the partly filled tile)
     label('newt')
     emit(0x62, 0x6b)                                       # ld h,d; ld l,e                              (hl = tile A in VRAM)
-    emit(0x0e, 8)                                          # ld c,8
+    # c = row counter; bit 4 set when the glyph reaches the next tile (shift + width > 8)
+    emit(0x78, 0x81, 0x0e, 8, 0xfe, 9); jr(0x38, 'row')    # ld a,b; add c; ld c,8; cp 9; jr c
+    emit(0x0e, 0x18)                                       # ld c,18
     label('row')
     emit(0xd1, 0x1a, 0x13, 0x13, 0xd5)                     # pop de; ld a,(de); inc de; inc de; push de
-    emit(0x57, 0x1e, 0x00, 0x78, 0xa7); jr(0x28, 'nosh')   # ld d,a; ld e,0; ld a,b; and a; jr z
+    emit(0x57, 0x1e, 0x00, 0x78, 0xa7); jr(0x28, 'first')   # ld d,a; ld e,0; ld a,b; and a; jr z
     label('sh')
     emit(0xcb, 0x3a, 0xcb, 0x1b, 0x3d); jr(0x20, 'sh')     # srl d; rr e; dec a; jr nz
-    label('nosh')
     wait_vram('w1')
     emit(0x7e, 0xb2, 0x22, 0x7e, 0xb2, 0x22, 0xfb)         # (hl)|=d twice (both planes), hl+=2; ei
-    emit(0x7b, 0xa7); jr(0x28, 'skip')                     # ld a,e; and a; jr z
+    jr(0x18, 'next')
+    label('first')                                         # shift 0: the tile is new to this line, so what it held goes
+    wait_vram('w3')
+    emit(0x7a, 0x22, 0x22, 0xfb)                           # ld a,d; ld (hl+),a twice; ei
+    label('next')
+    emit(0xcb, 0x61); jr(0x28, 'skip')                     # bit 4,c; jr z
     emit(0xe5, 0x7d, 0xc6, 14, 0x6f, 0x7c, 0xce, 0, 0x67)  # push hl; hl += 14 (same row, next tile)
     wait_vram('w2')
-    emit(0x7e, 0xb3, 0x22, 0x7e, 0xb3, 0x77, 0xfb, 0xe1)   # (hl)|=e twice; ei; pop hl
+    emit(0x7b, 0x22, 0x77, 0xfb, 0xe1)                     # ld a,e; ld (hl+),a; ld (hl),a: always a new tile; ei; pop hl
     label('skip')
-    emit(0x0d); jr(0x20, 'row')                            # dec c; jr nz
+    emit(0x0d, 0x79, 0xe6, 0x0f); jr(0x20, 'row')          # dec c; ld a,c; and 0f; jr nz
     emit(0xd1, 0xc1)                                       # pop de; pop bc
     # advance: tile A is consumed when the shift was 0; tile B when shift + width > 8
     emit(0x78, 0xa7); jr(0x20, 'cont')                     # ld a,b; and a; jr nz
@@ -128,3 +135,10 @@ def patch(rom: bytearray, widths: list[int]) -> None:
     assert all(b == 0xff for b in rom[NEWLINE_CODE:NEWLINE_CODE + len(reset)]), 'newline routine space is not free'
     rom[NEWLINE_CODE:NEWLINE_CODE + len(reset)] = reset
     rom[NEWLINE:NEWLINE + 4] = bytes((0xcd, NEWLINE_CODE & 0xff, NEWLINE_CODE >> 8, 0x00))
+    # A text that fills its window's last tile leaves c544 on the next window's first one, which looks like a line going on:
+    # opening a window (0x0f58) starts at shift 0 as well.
+    start = bytes((0xaf, 0xea, SHIFT & 0xff, SHIFT >> 8, 0xc3, *OPENED.to_bytes(2, 'little')))        # xor a; ld (SHIFT),a; jp 0fb9
+    assert rom[OPEN:OPEN + 3] == bytes((0xc3, *OPENED.to_bytes(2, 'little'))), 'unexpected code in the window routine'
+    assert all(b == 0xff for b in rom[OPEN_CODE:OPEN_CODE + len(start)]), 'window routine space is not free'
+    rom[OPEN_CODE:OPEN_CODE + len(start)] = start
+    rom[OPEN + 1:OPEN + 3] = OPEN_CODE.to_bytes(2, 'little')

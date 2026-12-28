@@ -41,6 +41,10 @@ CAL_LETTERS = {0x01: 'M', 0x08: 'T', 0x0f: 'W', 0x16: 'T', 0x04: 'F', 0x09: 'S',
 CAL_FRAMED = (0x04, 0x09, 0x10)      # right page: columns 0-1 are the page edge
 CAL_ABOVE = {0x0e: 0, 0x05: 0, 0x15: 2, 0x07: 2, 0x0c: 2}   # tile above a letter: first column of the kanji's top row
 
+CALENDARS = ((0x4b, 0x5731), (0x4b, 0x526a))   # both hold the same calendar in tiles 0x00-0x1b
+BUTTON = 0x20                       # tiles 0x20-0x21: けってい over "GO!"
+BUTTON_TEXT = ('.##..#..#', '#..#.#.#.', '#..#.##..', '#..#.#.#.', '.##..#..#')
+
 
 def strip_tiles(text: str, n: int) -> list[bytes]:
     raw = narrow.strip(n, [(text, 1 if 1 + narrow.width(text) <= 8 * n else 0)])
@@ -110,10 +114,28 @@ def apply(rom: bytearray, mods: dict, uses: dict) -> None:
     # 3. window bar: map row 1 (the bank 6 routine writes the week digit into cell 7, where the original had it)
     win = mods.setdefault((0x4b, 0x5af5), bytearray(uses[(0x4b, 0x5af5)][0]['data']))
     win[32:52] = WINDOW_ROW
-    # 4. calendar weekday letters
-    cal = mods.setdefault((0x4b, 0x5731), bytearray(uses[(0x4b, 0x5731)][0]['data']))
+    # 4. calendar weekday letters, on the first planner and on the one with the button
+    for key in CALENDARS:
+        calendar(mods.setdefault(key, bytearray(uses[key][0]['data'])))
+    button(mods[CALENDARS[1]])
+
+
+def calendar(cal: bytearray) -> None:
     for t, ch in CAL_LETTERS.items():
         draw_letter(cal, t, ch)
     for t, x0 in CAL_ABOVE.items():       # the kanji began one pixel row up, in the bottom row of the tile above
         for k in (14, 15):
             cal[16 * t + k] &= 0xff ^ (0xff >> x0)
+
+
+def button(data: bytearray) -> None:
+    """けってい on the planner's button becomes OK, in its own colours (2 the face, 3 the letters)."""
+    for y in range(2, 8):
+        row = BUTTON_TEXT[y - 2] if y < 7 else ''
+        for x in range(1, 15):
+            if y == 7 and x in (1, 14):
+                continue
+            ink = 0 <= x - 3 < len(row) and row[x - 3] == '#'
+            o, bit = 16 * (BUTTON + x // 8) + 2 * y, 0x80 >> x % 8
+            data[o] = data[o] | bit if ink else data[o] & ~bit
+            data[o + 1] |= bit

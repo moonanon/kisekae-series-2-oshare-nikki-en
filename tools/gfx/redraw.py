@@ -341,6 +341,8 @@ def apply(rom: bytearray, qol=(), mark: bool = False) -> dict:
     nameentry.apply(rom, mods, uses)
     import sched
     sched.apply(rom, mods, uses)
+    import scenes
+    scenes.apply(rom, mods, uses)
     import title
     title.apply(rom, mods, uses)
     import notice

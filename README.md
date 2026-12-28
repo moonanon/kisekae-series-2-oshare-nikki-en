@@ -127,6 +127,18 @@ It stops with a message if the ROM is missing or is not the dump above.
 
 ## Optional patches
 
+### No repeated strangers
+
+On weekends, there are invisible triggers on the map where someone stops you in the street. Some of these people share gameplay
+tips or shop information, and others run an internal check against your outfit. If you pass the check, they'll compliment you. If you
+fail it, most of them just say that they thought you were someone they know. This gets annoying quickly, because they all come back
+every weekend. With the optional patch, those people don't stop you at all if you'd fail the fashion check, and the tips and compliments
+only play once per game.
+
+    .venv/bin/python tools/build.py --qol no-repeats
+
+It writes `build/oshare-en-no-repeats.gbc`. You can add `--qol heroine-hair` to get both in one ROM.
+
 ### Hair consistency
 
 In the original game the heroine's hair changes colour from picture to picture: pink-red in the text-box face, red on the
@@ -150,8 +162,7 @@ dress in one colour, so her dress turns brown there too.
 
 - In the shop, Items and Outfits lists, names sit level with the top half of their icon, as in the original.
 - The Park menu title and the "Game Boy Color only" notice for older Game Boys are new in v1.1 and were not yet seen in play.
-- In the wardrobe's Save Pattern list, an outfit that cannot be saved leaves some of its message over the text on the right.
-- About 170 lines, mostly short labels, are drawn in windows the layout check cannot place; it holds them to the narrowest text box.
+- About 160 lines, mostly short labels, are drawn in windows the layout check cannot place; it holds them to the narrowest text box.
 
 *Kisekae Series 2: Oshare Nikki* © 2001 Victor Interactive Software. This is an unofficial, non-commercial fan translation,
 not affiliated with or endorsed by the rights holders. Never distribute the ROM, original or patched.

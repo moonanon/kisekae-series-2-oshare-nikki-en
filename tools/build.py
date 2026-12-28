@@ -5,8 +5,8 @@ Put the original ROM (md5 d01e66fa8d96d2c6b1fd029856d7c14b) in roms/, then:
 
     python3 tools/build.py
 
-The English ROM is written to build/oshare-en.gbc. `--qol heroine-hair` (optional, see the README) writes
-build/oshare-en-hair.gbc instead. `--test-bedroom` swaps in three test lines for the bedroom scene.
+The English ROM is written to build/oshare-en.gbc. `--qol heroine-hair` and `--qol no-repeats` (optional, see the README) write
+build/oshare-en-hair.gbc, oshare-en-no-repeats.gbc or, together, oshare-en-hair-no-repeats.gbc instead. `--test-bedroom` swaps in three test lines for the bedroom scene.
 """
 import argparse, hashlib, json, subprocess, sys
 from pathlib import Path
@@ -14,11 +14,13 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / 'tools' / 'text'))
 sys.path.insert(0, str(ROOT / 'tools' / 'gfx'))
-import english, insert, jp_scan, layout, redraw, vwf  # noqa: E402
+sys.path.insert(0, str(ROOT / 'tools' / 'rom'))
+import english, insert, jp_scan, layout, redraw, repeats, vwf  # noqa: E402
 
 ORIG_MD5 = 'd01e66fa8d96d2c6b1fd029856d7c14b'
-UNKNOWN_WINDOWS = 166    # only ever goes down; these are held to the narrowest dialogue window
+UNKNOWN_WINDOWS = 157    # only ever goes down; these are held to the narrowest dialogue window
 OUT = ROOT / 'build' / 'oshare-en.gbc'
+QOL = {'heroine-hair': '-hair', 'no-repeats': '-no-repeats'}   # option: what it adds to the file name
 
 TEST_BOXES = ['Yawn... Is it morning already?', 'I was so busy moving yesterday that I slept in!',
               'Okay, time to get dressed and go!']
@@ -28,7 +30,7 @@ TEST_BEDROOM = '||'.join('|'.join(english.wrap(b)) for b in TEST_BOXES)
 def main():
     ap = argparse.ArgumentParser()
     ap.add_argument('--test-bedroom', action='store_true')
-    ap.add_argument('--qol', action='append', default=[], choices=['heroine-hair'], help='optional changes (see README)')
+    ap.add_argument('--qol', action='append', default=[], choices=list(QOL), help='optional changes, any number of them (see README)')
     ap.add_argument('--mark-leftovers', action='store_true', help='test ROM build/oshare-marks.gbc: tiles that still hold Japanese become markers')
     a = ap.parse_args()
     roms = sorted((ROOT / 'roms').glob('*.gbc'))
@@ -39,7 +41,7 @@ def main():
         sys.exit(f'{ORIG.name} is not the expected dump (md5 {ORIG_MD5}); see README, Requirements.')
     if not insert.DUMP.exists():   # the Japanese script is read from your ROM, never shipped
         subprocess.run([sys.executable, '-I', str(ROOT / 'tools' / 'text' / 'dump_script.py')], check=True)
-    out = OUT.with_name('oshare-en-hair.gbc') if a.qol else OUT
+    out = OUT.with_name('oshare-en' + ''.join(name for key, name in QOL.items() if key in a.qol) + '.gbc')
     if a.mark_leftovers:
         out = OUT.with_name('oshare-marks.gbc')
     out.parent.mkdir(exist_ok=True)
@@ -68,6 +70,8 @@ def main():
         sys.exit('Japanese letters left in the graphics (redraw them, or explain them in tools/gfx/jp_scan.py):\n  ' + '\n  '.join(new))
     if a.mark_leftovers:
         (out.with_suffix('.json')).write_text(json.dumps([[*map(str, k), {f'{t:02x}': c for t, c in v.items()}] for k, v in sorted(found.items(), key=lambda kv: str(kv[0]))]))
+    if 'no-repeats' in a.qol:
+        repeats.apply(rom)
     insert.fix_checksum(rom)
     out.write_bytes(rom)
     print(out, hashlib.md5(rom).hexdigest())

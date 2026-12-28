@@ -29,7 +29,7 @@
 49:420b	Save
 49:4210	Saved to|this pattern.
 49:4225	This pattern is|already saved.|{@16}Replace{@80}Cancel
-49:424e	{@8}Nothing{@57}saved.
+49:424e	{@8}Nothing{@57}saved.{@93}
 49:425c	Walk
 49:4261	Read
 49:4267	Nap
@@ -1799,14 +1799,14 @@
 55:4d44	I see... Oh, it's fine. Please don't worry about it.||Well, see you.||
 55:4d6c	Hey hey, {NAME}-chan, do you have any plans this Sunday?||
 55:4d92	Hmm, not really.||
-55:4da1	Yay!||Then let's go out somewhere together with Miyuki!||
+55:4da1	Yay!||Then let's go out somewhere together, you and me!||
 55:4dcd	{@16}Sure.|{@16}Sorry!
 55:4de8	Yay! Yippee! Then I'll be waiting at the station on Sunday.||See you, {NAME}-chan!||Bye-bye!||
 55:4e27	Sorry! On second thought, I'll pass.||
 55:4e3b	Aw, really?||...Okay, got it. See you.||...Bye-bye.||
 55:4e63	Hey hey hey, {NAME}-chan, any plans this Sunday?||
 55:4e8b	Hmm, not really.||
-55:4e9a	Yay!||Then let's go out somewhere together with Miyuki!||
+55:4e9a	Yay!||Then let's go out somewhere together, you and me!||
 55:4ec6	{@16}Sure.|{@16}Sorry!
 55:4ee1	Yay! Yippee! Then I'll come pick you up on Sunday.||See you, {NAME}-chan!||Bye-bye!||
 55:4f1d	Sorry! On second thought, I'll pass.||
@@ -5135,23 +5135,23 @@
 28:60cd	That's so like you. I'll help as much as I can,||so please tell me if there's anything I can do.||
 28:6111	Yes, thank you. I'll count on you when the time comes.||
 28:613a	Hey, hey, {NAME}-chan, are you doing anything this Saturday?||
-28:616e	Yay! Okay, so this Saturday||there's a little festival at the shrine near here...||If you want, come see it with Miyuki!||
+28:616e	Yay! Okay, so this Saturday||there's a little festival at the shrine near here...||If you want, come see it with me!||
 28:61c9	{@16}A festival!|{@16}Sorry.
 28:61da	Wow! A festival!||I love festivals!||
 28:61fa	Yay! Then I'll come pick you up this Saturday.||See you, {NAME}-chan!||Bye-bye!||
 28:6272	Hey, hey, {NAME}-chan, are you doing anything this Saturday?||
-28:62a6	Yay! Okay, it's been especially hot lately, hasn't it?||So, let's go swimming at the beach with Miyuki!||
+28:62a6	Yay! Okay, it's been especially hot lately, hasn't it?||So, let's go swimming at the beach with me!||
 28:62ea	{@16}The ocean!|{@16}Sorry.
 28:62fb	Sounds great! Summer means the ocean!||I love swimming, too!||
 28:6322	Yay! Then I'll come pick you up this Saturday.||See you, {NAME}-chan!||Bye-bye!||
 28:639a	Good morning, {NAME}-chan!!||
 28:63aa	Whoa! You startled me. What's up, Miyuki-chan?||
-28:63c7	Okay, listen, listen, this Saturday,||there's a fireworks festival by the river near here!||If you want, come see it with Miyuki!||
+28:63c7	Okay, listen, listen, this Saturday,||there's a fireworks festival by the river near here!||If you want, come see it with me!||
 28:6421	{@16}Fireworks!|{@16}Sorry.
 28:6431	Wow! Fireworks! That sounds fun! Let's definitely go see them!||
 28:6455	Yay! Then I'll come pick you up this Saturday.||See you, {NAME}-chan!||Bye-bye!||
 28:64cc	Hey, hey, {NAME}-chan, are you doing anything this Saturday?||
-28:6500	Yay! Okay, this Saturday,||there's a traditional test of courage every year!||Hey, hey, come see it with Miyuki!||
+28:6500	Yay! Okay, this Saturday,||there's a traditional test of courage every year!||Hey, hey, come see it with me!||
 28:655c	{@16}Sounds fun!|{@16}Sorry.
 28:656f	Sounds fun. Let's definitely go!||
 28:6586	Yay! Okay, I'll be waiting this Saturday.||See you, {NAME}-chan!||Bye-bye!||
@@ -5161,7 +5161,7 @@
 28:682c	Wow. I can't wait.||
 28:683f	Okay, see you, {NAME}-chan.||
 28:6852	Hey, hey, {NAME}-chan, are you doing anything this Saturday?||
-28:6886	Yay! Okay, Miyuki thinks winter means skiing,||so if you want, come skiing with Miyuki!||
+28:6886	Yay! Okay, Miyuki thinks winter means skiing,||so if you want, come skiing with me!||
 28:68ce	{@16}Skiing!|{@16}Sorry.
 28:68de	Skiing! Sounds great!||I've never skied before, but I'd love to try!||
 28:690e	Yay! Then I'll come pick you up this Saturday.||See you, {NAME}-chan!||Bye-bye!||
@@ -8827,14 +8827,14 @@
 56:536b	You know the cake shop in Minatomachi?||Their autumn-only apple pie is so good!||
 56:53aa	Oh, really? I'll go try it sometime.||
 56:53cf	Wow, the parfait here was so good...||
-56:53f0	Oh, but at the family restaurant in Minatomachi,||The autumn-only surprise parfait is delicious too!||It really is a surprise!||
+56:53f0	Oh, but at the family restaurant in Minatomachi,||the autumn-only surprise parfait is delicious too!||It really is a surprise!||
 56:543d	...||Hmm, is that so?||
 56:5453	The coffee here is so good.||
-56:5470	Oh, but for coffee, at the coffee shop in Minatomachi,||The autumn-only Kilimanjaro is delicious too.||
+56:5470	Oh, but for coffee, at the coffee shop in Minatomachi,||the autumn-only Kilimanjaro is delicious too.||
 56:54b2	...||Hmm, is that so?||
 56:54c8	Oh, did you come for the cheesecake here, too?||
 56:54e8	Yes, I did.||
-56:54f5	Until now, I thought the cake shop in Tokaimachi's||Until now, I thought their autumn-only tiramisu was the best.||It's so good, you should try it sometime!||
+56:54f5	Until now, I thought the cake shop in Tokaimachi's||autumn-only tiramisu was the best.||It's so good, you should try it sometime!||
 56:5551	...||Hmm, is that so?||
 56:5567	Oh, hey, listen to this!||
 56:557d	Yes? What is it?||
@@ -8844,7 +8844,7 @@
 56:561b	Oh well, I guess I'll go to the coffee shop||and warm up with the winter-only hot chocolate.||
 56:5656	...||You really are a sweet tooth, aren't you?||
 56:566c	The coffee here is so good.||
-56:5689	Oh, but for coffee, at the coffee shop in Minatomachi,||The winter-only Vienna coffee is delicious too.||
+56:5689	Oh, but for coffee, at the coffee shop in Minatomachi,||the winter-only Vienna coffee is delicious too.||
 56:5730	...||Hmm, is that so?||
 56:5765	Yes, I did.||
 56:57cf	...||Hmm, is that so?||
@@ -8873,7 +8873,7 @@
 56:5edf	...||Hmm, is that so?||
 56:5f17	Yes, I did.||
 56:6003	Wow, the parfait here was so good...||
-56:6024	Oh, but at the family restaurant in Minatomachi,||The autumn-only surprise parfait is delicious too!||It really is a surprise!||
+56:6024	Oh, but at the family restaurant in Minatomachi,||the autumn-only surprise parfait is delicious too!||It really is a surprise!||
 56:6071	...||Hmm, is that so?||
 56:60ff	...||Hmm, is that so?||
 56:6136	Yes, I did.||
@@ -8914,13 +8914,13 @@
 56:56cd	Vienna coffee?!||Wait, there's a sausage in the coffee!?||
 56:56f6	Oh, Vienna coffee is the kind||with whipped cream floating on top.||
 56:5746	Oh, did you come for the Mont Blanc here too?||
-56:5772	Until now, I thought the cake shop in Minatomachi's||I always thought the winter-only trifle was the best.||It's so good, you should try it sometime!||
+56:5772	Until now, I thought the cake shop in Minatomachi's||winter-only trifle was the best.||It's so good, you should try it sometime!||
 56:59e5	Oh, got a minute?||
 56:5a03	I'm looking forward to seeing you again.||
 56:5a23	Oh, sorry, you looked like someone I know.||
 56:5a44	W-what...<D5>||
 56:5b5c	Oh, sorry, never mind.||
-56:5c0f	Oh, but at the family restaurant in Minatomachi,||The spring-only chestnut parfait is delicious too!||
+56:5c0f	Oh, but at the family restaurant in Minatomachi,||the spring-only chestnut parfait is delicious too!||
 56:5c5d	Phew, shopping wore me out today.||Maybe I'll stop by a coffee shop for some juice.||
 56:5c9e	Oh, right, the only place with oolong tea||is the coffee shop in Minatomachi.||
 56:5ceb	Oh, did you come for the cafe au lait here too?||
@@ -8930,14 +8930,14 @@
 56:5de6	...Oh, really?||
 56:5e14	Oh, but the summer-only chocolate parfait||at the family restaurant in Yumemigaoka is delicious too!||
 56:5e66	Phew, shopping wore me out today.||Maybe I'll stop by a coffee shop for some juice.||
-56:5ea7	Oh, right, the only place with lemon squash is||is the coffee shop in Minatomachi.||
+56:5ea7	Oh, right, the only place with lemon squash||is the coffee shop in Minatomachi.||
 56:5ef5	Oh, did you come for the chamomile tea here too?||
 56:5f24	I love the chamomile tea here,||so I come every day. I'm sure you'll love it too.||Well, see you.||
 56:5f7a	I finally got the gourmet magazine everyone's talking about, Bubble!||
 56:5fa1	Let's see, let's see...||The chocolate mousse at the cake shop in Yumemigaoka||is a top pick, they say! I have to go to Yumemigaoka right now!||
 56:5ff6	...Oh, really?||
 56:6087	Phew, shopping wore me out today.||Maybe I'll stop by a coffee shop for some juice.||
-56:60c8	Oh, right, the only place with tomato juice is||is the coffee shop in Minatomachi.||
+56:60c8	Oh, right, the only place with tomato juice||is the coffee shop in Minatomachi.||
 56:6115	Oh, did you come for the orange pekoe here too?||
 56:6143	I love the orange pekoe here,||so I come every day. I'm sure you'll love it too.||Well, see you.||
 56:6198	I finally got the gourmet magazine everyone's talking about, Bubble!||
@@ -8946,7 +8946,7 @@
 56:621e	Oh, did you come for the mocha here too?||
 56:6247	I love the mocha here,||so I come every day. I'm sure you'll love it too.||Well, see you.||
 56:6318	Phew, shopping wore me out today.||Maybe I'll stop by a coffee shop for some juice.||
-56:6359	Oh, right, the only place with matcha milk is||is the coffee shop in Minatomachi.||
+56:6359	Oh, right, the only place with matcha milk||is the coffee shop in Minatomachi.||
 56:63a6	Oh, did you come for the peach tea here too?||
 56:63d3	I love the peach tea here,||so I come every day. I'm sure you'll love it too.||Well, see you.||
 56:6427	I finally got the gourmet magazine everyone's talking about, Bubble!||
@@ -8965,13 +8965,13 @@
 56:6ab0	I finally got the gourmet magazine everyone's talking about, Bubble!||
 56:6ad7	Let's see, let's see...||The blueberry mousse at the cake shop in Minatomachi||is a top pick, they say! I have to get to the cake shop now!||
 56:6b2a	...Oh, really?||
-56:6b58	Oh, but at the family restaurant in Tokaimachi,||The summer-only yogurt parfait is delicious too!||
+56:6b58	Oh, but at the family restaurant in Tokaimachi,||the summer-only yogurt parfait is delicious too!||
 56:6ba8	Phew, shopping wore me out today.||Maybe I'll stop by a coffee shop for some tea.||
 56:6bea	Oh, right, the only place with jasmine tea is||the coffee shop in Yumemigaoka.||
 56:6c3b	I finally got the gourmet magazine everyone's talking about, Bubble!||
 56:6c62	Let's see, let's see...||The chocolate mousse at the cake shop in Yumemigaoka||is a top pick! Then I have to go to Yumemigaoka right now!||
 56:6cb7	...Oh, really?||
-56:6ce5	Oh, but at the family restaurant in Tokaimachi,||The autumn-only pudding a la mode is delicious too!||
+56:6ce5	Oh, but at the family restaurant in Tokaimachi,||the autumn-only pudding a la mode is delicious too!||
 56:6d35	Phew, shopping wore me out today.||Maybe I'll stop by a coffee shop for some juice.||
 56:6d76	Oh, right, the only place with milk cocoa is||the coffee shop in Yumemigaoka.||
 56:6dc3	Oh, did you come for the Kilimanjaro here too?||
@@ -9353,34 +9353,34 @@
 58:6dcc	Your makeup looks really determined today.||It looks gorgeous.||
 60:6f74	Your makeup's a little more grown-up today.||
 60:6f9d	Your makeup's a little more grown-up today.||
-59:4ef3	Oh, sorry! Your fashion is just so lovely||that I couldn't help calling out to you.||
-59:4f31	Oh, sorry! Your fashion is just so lovely||that I couldn't help calling out to you.||
-59:4f6f	Oh, sorry! Your fashion is just so lovely||that I couldn't help calling out to you.||
-59:4fad	Oh, sorry! Your fashion is just so lovely||that I couldn't help calling out to you.||
-59:4feb	Oh, sorry! Your fashion is just so lovely||that I couldn't help calling out to you.||
-59:5029	Oh, sorry! Your fashion is just so lovely||that I couldn't help calling out to you.||
-59:5067	Oh, sorry! Your fashion is just so lovely||that I couldn't help calling out to you.||
-59:50a5	Oh, sorry! Your fashion is just so lovely||that I couldn't help calling out to you.||
-59:50e3	Oh, sorry! Your fashion is just so lovely||that I couldn't help calling out to you.||
-59:5121	Oh, sorry! Your fashion is just so lovely||that I couldn't help calling out to you.||
-59:515f	Oh, sorry! Your fashion is just so lovely||that I couldn't help calling out to you.||
-59:519d	Oh, sorry! Your fashion is just so lovely||that I couldn't help calling out to you.||
-59:51db	Oh, sorry! Your fashion is just so lovely||that I couldn't help calling out to you.||
-59:5219	Oh, sorry! Your fashion is just so lovely||that I couldn't help calling out to you.||
-59:5257	Oh, sorry! Your fashion is just so lovely||that I couldn't help calling out to you.||
-59:5295	Oh, sorry! Your fashion is just so lovely||that I couldn't help calling out to you.||
-59:5303	Oh, sorry! Your fashion is just so lovely||that I couldn't help calling out to you.||
-59:5341	Oh, sorry! Your fashion is just so lovely||that I couldn't help calling out to you.||
-59:537f	Oh, sorry! Your fashion is just so lovely||that I couldn't help calling out to you.||
-59:53bd	Oh, sorry! Your fashion is just so lovely||that I couldn't help calling out to you.||
-59:53fb	Oh, sorry! Your fashion is just so lovely||that I couldn't help calling out to you.||
-59:5439	Oh, sorry! Your fashion is just so lovely||that I couldn't help calling out to you.||
-59:5477	Oh, sorry! Your fashion is just so lovely||that I couldn't help calling out to you.||
-59:54b5	Oh, sorry! Your fashion is just so lovely||that I couldn't help calling out to you.||
-59:54f3	Oh, sorry! Your fashion is just so lovely||that I couldn't help calling out to you.||
-59:5531	Oh, sorry! Your fashion is just so lovely||that I couldn't help calling out to you.||
-59:556f	Oh, sorry! Your fashion is just so lovely||that I couldn't help calling out to you.||
-59:55ad	Oh, sorry! Your fashion is just so lovely||that I couldn't help calling out to you.||
+59:4ef3	Oh, sorry!||Your fashion is just so lovely, I couldn't help calling out to you.||
+59:4f31	Oh, sorry!||Your fashion is just so lovely, I couldn't help calling out to you.||
+59:4f6f	Oh, sorry!||Your fashion is just so lovely, I couldn't help calling out to you.||
+59:4fad	Oh, sorry!||Your fashion is just so lovely, I couldn't help calling out to you.||
+59:4feb	Oh, sorry!||Your fashion is just so lovely, I couldn't help calling out to you.||
+59:5029	Oh, sorry!||Your fashion is just so lovely, I couldn't help calling out to you.||
+59:5067	Oh, sorry!||Your fashion is just so lovely, I couldn't help calling out to you.||
+59:50a5	Oh, sorry!||Your fashion is just so lovely, I couldn't help calling out to you.||
+59:50e3	Oh, sorry!||Your fashion is just so lovely, I couldn't help calling out to you.||
+59:5121	Oh, sorry!||Your fashion is just so lovely, I couldn't help calling out to you.||
+59:515f	Oh, sorry!||Your fashion is just so lovely, I couldn't help calling out to you.||
+59:519d	Oh, sorry!||Your fashion is just so lovely, I couldn't help calling out to you.||
+59:51db	Oh, sorry!||Your fashion is just so lovely, I couldn't help calling out to you.||
+59:5219	Oh, sorry!||Your fashion is just so lovely, I couldn't help calling out to you.||
+59:5257	Oh, sorry!||Your fashion is just so lovely, I couldn't help calling out to you.||
+59:5295	Oh, sorry!||Your fashion is just so lovely, I couldn't help calling out to you.||
+59:5303	Oh, sorry!||Your fashion is just so lovely, I couldn't help calling out to you.||
+59:5341	Oh, sorry!||Your fashion is just so lovely, I couldn't help calling out to you.||
+59:537f	Oh, sorry!||Your fashion is just so lovely, I couldn't help calling out to you.||
+59:53bd	Oh, sorry!||Your fashion is just so lovely, I couldn't help calling out to you.||
+59:53fb	Oh, sorry!||Your fashion is just so lovely, I couldn't help calling out to you.||
+59:5439	Oh, sorry!||Your fashion is just so lovely, I couldn't help calling out to you.||
+59:5477	Oh, sorry!||Your fashion is just so lovely, I couldn't help calling out to you.||
+59:54b5	Oh, sorry!||Your fashion is just so lovely, I couldn't help calling out to you.||
+59:54f3	Oh, sorry!||Your fashion is just so lovely, I couldn't help calling out to you.||
+59:5531	Oh, sorry!||Your fashion is just so lovely, I couldn't help calling out to you.||
+59:556f	Oh, sorry!||Your fashion is just so lovely, I couldn't help calling out to you.||
+59:55ad	Oh, sorry!||Your fashion is just so lovely, I couldn't help calling out to you.||
 59:562b	What a lovely outfit!||
 59:5648	What a lovely outfit!||
 59:5665	What a lovely outfit!||

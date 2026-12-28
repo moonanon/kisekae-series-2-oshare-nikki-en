@@ -26,7 +26,8 @@ RANGES = [
     (0xa0, 0x18, 0x3d, 30), (0xa0, 0x18, 0x3d, 32), (0xa0, 0x3f, 0x4f, 36), (0xa0, 0x9e, 0x9e, 36), (0xa0, 0x83, 0x8f, 36),
     (0x00, 0x00, 0x2f, 21), (0x00, 0x70, 0xff, 21), (0x00, 0x30, 0x6f, 29),   # accessories, makeup | outfits
     (0x70, 0x21, 0x34, 0), (0xa1, 0x00, 0x08, 0), (0xa0, 0x90, 0x91, 0),      # go into a shop, today's date, holidays start
-    (0xa0, 0x73, 0x7b, 31), (0xe1, 0, 255, 33), (0xe7, 0, 255, 0),            # friends' profiles, item received, pattern ideas
+    (0xa0, 0x73, 0x7b, 31), (0xe1, 0, 255, 33), (0xe7, 0, 255, 2),            # friends' profiles, item received, pattern ideas
+    (0xe1, 0, 0x65, 10), (0xe0, 0, 0x0b, 10), (0xe0, 0x7f, 0x81, 10),    # name lists beside her picture (23:5dad)
     (0xa2, 0, 255, 22), (0xa2, 0, 255, 37), (0xa3, 0, 255, 28),
     (0xe5, 0, 255, 5), (0xe6, 0, 255, 2),                          # shop lists (windows 5-8), Fashion News
     *[(0xf0 + i, 0, 255, 26) for i in range(11)], (0xfb, 0, 255, 27),  # mail received, mail to send
@@ -35,7 +36,7 @@ SCENES = (0x24000, 0x40000)                  # banks 9-15: scene scripts, one by
 TEXT = 2                                     # command `02 B C mode`: show string B:C (handler 03:559c, drawn at 03:4133)
 NARROW = 14                                  # cells of window 3, the narrowest dialogue window
 SPLIT = {(12, 1): 7}                         # window 20 (empty clothes pattern): cells 7-11 are on the next map row
-WIDER = {18: 6, 19: 8}                       # cells after tools/gfx/redraw.py moves these two windows
+WIDER = {18: 6, 19: 8, **{w: 10 for w in range(10, 18)}}   # cells after tools/gfx/redraw.py and lists.py move these windows
 
 
 def windows(rom: bytes) -> list[tuple[int, int]]:

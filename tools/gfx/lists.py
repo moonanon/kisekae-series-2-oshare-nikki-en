@@ -128,6 +128,35 @@ def letter(rom: bytearray, tiles: bytearray, banks, rows: dict, pool: list[int])
         tiles[16 * t:16 * t + 16] = tile
 
 
+# Name lists beside her picture (outfits, shoes, hats...): windows 10-17 give a name nine cells (72 px), and a longer one ran into the
+# next name's first tile. Column 11 is empty on every such screen, so a name gets ten cells.
+NAME_WINDOWS, NAME_CELLS = range(10, 18), 10
+NAME_MAPS = [(0x5b, 0x6c25), (0x53, 0x6d42), (0x53, 0x6db6), (0x53, 0x6e2e), (0x53, 0x6eaf), (0x53, 0x5794), (0x5e, 0x5876)]
+NAME_CLEARS = (0x8e2d4, 0x8e2e6, 0x8e2fa)       # bank 23: `ld de,9000 / ld bc,0480`, the tiles of eight names
+
+
+def widen_names(rom: bytearray, block) -> None:
+    for i, window in enumerate(NAME_WINDOWS):
+        at = 0x5dab + 9 * window
+        assert bytes(rom[at + 2:at + 7]) == bytes([*(0x9000 + 0x90 * i).to_bytes(2, 'little'), 1, 0x90, 0]), f'window {window}'
+        rom[at + 2:at + 7] = bytes([*(0x9000 + 16 * NAME_CELLS * i).to_bytes(2, 'little'), 1, 16 * NAME_CELLS, 0])
+    for at in NAME_CLEARS:
+        assert bytes(rom[at:at + 6]) == bytes.fromhex('110090018004'), f'clear at {at:#x}'
+        rom[at + 3:at + 6] = bytes([1, *(16 * NAME_CELLS * len(NAME_WINDOWS)).to_bytes(2, 'little')])
+    for key in NAME_MAPS:
+        tmap, rows = block(key), 0
+        for i in range(len(NAME_WINDOWS)):
+            old = bytes([*range(9 * i, 9 * i + 9), 0xd0])
+            at = tmap.find(old)
+            if at >= 0:
+                tmap[at:at + 10] = bytes(b | 0x80 for b in range(NAME_CELLS * i, NAME_CELLS * i + 10))   # marked, so no later row finds them
+                rows += 1
+        assert rows >= 3, f'name list {key}'
+        for i, b in enumerate(tmap):
+            if 0x80 <= b < 0xd0:
+                tmap[i] = b & 0x7f
+
+
 def apply(rom: bytearray, mods: dict, uses: dict) -> None:
     def block(key):
         return mods.setdefault(key, bytearray(uses[key][0]['data']))
@@ -138,3 +167,4 @@ def apply(rom: bytearray, mods: dict, uses: dict) -> None:
     block(SAVE)[16 * SAVE_TILES[0]:16 * (SAVE_TILES[-1] + 1)] = narrow.strip(len(SAVE_TILES), [('Style Points', 1)])
     save_date(rom, block(SAVE))
     page_hints(rom, block)
+    widen_names(rom, block)
